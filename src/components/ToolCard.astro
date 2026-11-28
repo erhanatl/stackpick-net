@@ -1,4 +1,6 @@
 ---
+import { categoryColors } from '../lib/categories';
+
 interface Props {
   name: string;
   slug: string;
@@ -19,20 +21,10 @@ const getDomain = (url: string | undefined) => {
 const domain = getDomain(websiteUrl);
 const logoUrl = domain ? `https://icons.duckduckgo.com/ip3/${domain}.ico` : null;
 
-// Category colours match the Categories dropdown in the header dot for dot
-// (the same Tailwind *-400 hues), so a pill here and a dot there read as the
-// same category. Grey is the fallback for a category not in the map.
-const CATEGORY_STYLES: Record<string, { badge: string; dot: string }> = {
-  'CI/CD':           { badge: 'bg-blue-50 text-blue-700 border-blue-200',     dot: 'bg-blue-400' },
-  'Code Assistant':  { badge: 'bg-purple-50 text-purple-700 border-purple-200', dot: 'bg-purple-400' },
-  'Monitoring':      { badge: 'bg-green-50 text-green-700 border-green-200',  dot: 'bg-green-400' },
-  'Security':        { badge: 'bg-red-50 text-red-700 border-red-200',        dot: 'bg-red-400' },
-  'Testing':         { badge: 'bg-orange-50 text-orange-700 border-orange-200', dot: 'bg-orange-400' },
-  'IaC':             { badge: 'bg-cyan-50 text-cyan-700 border-cyan-200',     dot: 'bg-cyan-400' },
-  'AI Code Review':  { badge: 'bg-indigo-50 text-indigo-700 border-indigo-200', dot: 'bg-indigo-400' },
-  'AIOps':           { badge: 'bg-amber-50 text-amber-700 border-amber-200',  dot: 'bg-amber-400' },
-};
-const cfg = CATEGORY_STYLES[category] ?? { badge: 'bg-gray-50 text-text-muted border-border', dot: 'bg-gray-300' };
+// Category colours come from src/lib/categories.ts, so the pill here, the dot
+// in the header dropdown and the card hover on the home page all use one hue
+// per category.
+const cfg = categoryColors(category);
 ---
 
 <a href={`/tools/${slug}/`} class="card-hover block bg-white rounded-xl border border-border p-6 group relative overflow-hidden">

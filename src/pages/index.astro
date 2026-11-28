@@ -3,7 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import ToolCard from '../components/ToolCard.astro';
 import tools from '../data/tools.json';
 import categories from '../data/categories.json';
-import { categoryIcon } from '../lib/categories';
+import { categoryIcon, categoryColors } from '../lib/categories';
 import guides from '../data/guides.json';
 
 const publishedTools = tools.filter(t => t.status === 'Published');
@@ -15,9 +15,9 @@ const latestGuides = [...guides]
 // We take 6 to fill a 3-column grid on 2 rows.
 const recentlyAddedTools = [...publishedTools].slice(-6).reverse();
 
-// Category presentation now comes from src/lib/categories.ts — stroke icons
-// instead of emoji, and no per-category hue. Eight categories carrying eight
-// colours spent the palette on a distinction the label already makes.
+// Category presentation comes from src/lib/categories.ts — stroke icons instead
+// of emoji, plus one hue per category taken from the header's Categories
+// dropdown, used here for the card's hover accent.
 
 function estimateReadingTime(content: string): number {
   const words = content.split(/\s+/).length;
@@ -114,10 +114,11 @@ function estimateReadingTime(content: string): number {
       <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
         {categories.map((cat) => {
           const toolCount = publishedTools.filter(t => t.category === cat.name).length;
+          const c = categoryColors(cat.name);
           return (
-            <a href={`/category/${cat.slug}/`} class="cat-card bg-white rounded-xl p-5 border border-border group flex flex-col hover:border-primary/40 transition-colors">
-              <div class="w-10 h-10 rounded-lg bg-gray-50 text-text-muted flex items-center justify-center mb-3 group-hover:text-primary group-hover:bg-primary/5 transition-colors [&>svg]:w-5 [&>svg]:h-5" set:html={categoryIcon(cat.name)} />
-              <h3 class="font-semibold group-hover:text-primary transition-colors text-sm">{cat.name}</h3>
+            <a href={`/category/${cat.slug}/`} class={`cat-card bg-white rounded-xl p-5 border border-border group flex flex-col transition-colors ${c.hoverBorder}`}>
+              <div class={`w-10 h-10 rounded-lg bg-gray-50 text-text-muted flex items-center justify-center mb-3 transition-colors [&>svg]:w-5 [&>svg]:h-5 ${c.hoverText} ${c.hoverIconBg}`} set:html={categoryIcon(cat.name)} />
+              <h3 class={`font-semibold transition-colors text-sm ${c.hoverText}`}>{cat.name}</h3>
               <p class="text-xs text-text-muted mt-1 mono">{toolCount} tools</p>
             </a>
           );

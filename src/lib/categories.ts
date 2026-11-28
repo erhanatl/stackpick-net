@@ -12,10 +12,10 @@
  *    typeface on every platform and read as informal — the opposite of the
  *    signal a reference directory wants.
  *
- * 2. There is no per-category colour. Eight categories previously carried eight
- *    hues, which spent the palette on a distinction that does not need colour:
- *    the label already says which category it is. Colour is reserved for state
- *    (pricing model), where it actually encodes something.
+ * 2. Each category carries one hue, taken from the Categories dropdown in the
+ *    site header so that a dot there, a pill on a tool card and a card hover
+ *    on the home page all read as the same category. The dropdown's dots are
+ *    the Tailwind *-400 step; everything else is derived from that hue.
  */
 
 export type CategoryName =
@@ -35,9 +35,52 @@ export interface CategoryMeta {
   icon: string;
   /** One line used as the category card's supporting text */
   blurb: string;
+  /** Tailwind classes for this category's hue, all from one base colour */
+  colors: CategoryColors;
+}
+
+export interface CategoryColors {
+  /** Pill background, text and border on a tool card */
+  pill: string;
+  /** The dot inside that pill, matching the header dropdown exactly */
+  dot: string;
+  /**
+   * Hover text colour for a category card's title and icon. The 700 step, not
+   * 600: amber, green, orange and cyan at 600 sit between 3.1:1 and 3.6:1 on
+   * white, under WCAG AA. At 700 every hue clears 4.9:1.
+   */
+  hoverText: string;
+  /** Hover background for a category card's icon tile */
+  hoverIconBg: string;
+  /** Hover border for a category card */
+  hoverBorder: string;
 }
 
 const s = (d: string) => `<path d="${d}" />`;
+
+/**
+ * Tailwind cannot see a class name it has to build at runtime, so every class
+ * is written out in full here rather than interpolated from the hue.
+ */
+const COLORS: Record<string, CategoryColors> = {
+  blue:   { pill: 'bg-blue-50 text-blue-700 border-blue-200',       dot: 'bg-blue-400',   hoverText: 'group-hover:text-blue-700',   hoverIconBg: 'group-hover:bg-blue-50',   hoverBorder: 'hover:border-blue-300' },
+  purple: { pill: 'bg-purple-50 text-purple-700 border-purple-200', dot: 'bg-purple-400', hoverText: 'group-hover:text-purple-700', hoverIconBg: 'group-hover:bg-purple-50', hoverBorder: 'hover:border-purple-300' },
+  green:  { pill: 'bg-green-50 text-green-700 border-green-200',    dot: 'bg-green-400',  hoverText: 'group-hover:text-green-700',  hoverIconBg: 'group-hover:bg-green-50',  hoverBorder: 'hover:border-green-300' },
+  red:    { pill: 'bg-red-50 text-red-700 border-red-200',          dot: 'bg-red-400',    hoverText: 'group-hover:text-red-700',    hoverIconBg: 'group-hover:bg-red-50',    hoverBorder: 'hover:border-red-300' },
+  orange: { pill: 'bg-orange-50 text-orange-700 border-orange-200', dot: 'bg-orange-400', hoverText: 'group-hover:text-orange-700', hoverIconBg: 'group-hover:bg-orange-50', hoverBorder: 'hover:border-orange-300' },
+  cyan:   { pill: 'bg-cyan-50 text-cyan-700 border-cyan-200',       dot: 'bg-cyan-400',   hoverText: 'group-hover:text-cyan-700',   hoverIconBg: 'group-hover:bg-cyan-50',   hoverBorder: 'hover:border-cyan-300' },
+  indigo: { pill: 'bg-indigo-50 text-indigo-700 border-indigo-200', dot: 'bg-indigo-400', hoverText: 'group-hover:text-indigo-700', hoverIconBg: 'group-hover:bg-indigo-50', hoverBorder: 'hover:border-indigo-300' },
+  amber:  { pill: 'bg-amber-50 text-amber-700 border-amber-200',    dot: 'bg-amber-400',  hoverText: 'group-hover:text-amber-700',  hoverIconBg: 'group-hover:bg-amber-50',  hoverBorder: 'hover:border-amber-300' },
+};
+
+/** Falls back to the old neutral treatment for a category not in CATEGORIES. */
+const NEUTRAL: CategoryColors = {
+  pill: 'bg-gray-50 text-text-muted border-border',
+  dot: 'bg-gray-300',
+  hoverText: 'group-hover:text-primary',
+  hoverIconBg: 'group-hover:bg-primary/5',
+  hoverBorder: 'hover:border-primary/40',
+};
 
 export const CATEGORIES: Record<CategoryName, CategoryMeta> = {
   'CI/CD': {
@@ -45,48 +88,56 @@ export const CATEGORIES: Record<CategoryName, CategoryMeta> = {
     // circular arrows — a pipeline that runs repeatedly
     icon: s('M21 2v6h-6') + s('M3 12a9 9 0 0 1 15-6.7L21 8') + s('M3 22v-6h6') + s('M21 12a9 9 0 0 1-15 6.7L3 16'),
     blurb: 'Build, test and deploy pipelines',
+    colors: COLORS.blue,
   },
   'Code Assistant': {
     slug: 'code-assistant',
     // angle brackets with a caret
     icon: s('m18 16 4-4-4-4') + s('m6 8-4 4 4 4') + s('m14.5 4-5 16'),
     blurb: 'Completion, generation and pair programming',
+    colors: COLORS.purple,
   },
   Monitoring: {
     slug: 'monitoring',
     // waveform on a baseline
     icon: s('M3 12h4l3-9 4 18 3-9h4'),
     blurb: 'Metrics, logs, traces and alerting',
+    colors: COLORS.green,
   },
   Testing: {
     slug: 'testing',
     // flask
     icon: s('M9 2v6.5L3.8 17A2 2 0 0 0 5.5 20h13a2 2 0 0 0 1.7-3L15 8.5V2') + s('M8 2h8') + s('M6.5 15h11'),
     blurb: 'Automated, visual and end-to-end testing',
+    colors: COLORS.orange,
   },
   Security: {
     slug: 'security',
     // shield
     icon: s('M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'),
     blurb: 'Scanning, secrets and supply chain',
+    colors: COLORS.red,
   },
   IaC: {
     slug: 'iac',
     // stacked layers
     icon: s('m12 2 9 5-9 5-9-5 9-5z') + s('m3 12 9 5 9-5') + s('m3 17 9 5 9-5'),
     blurb: 'Provisioning and infrastructure as code',
+    colors: COLORS.cyan,
   },
   'AI Code Review': {
     slug: 'ai-code-review',
     // document with a check
     icon: s('M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z') + s('M14 2v5h6') + s('m9 14 2 2 4-4'),
     blurb: 'Automated pull request review',
+    colors: COLORS.indigo,
   },
   AIOps: {
     slug: 'aiops',
     // bolt
     icon: s('M13 2 4 14h7l-1 8 9-12h-7l1-8z'),
     blurb: 'Incident response and operational AI',
+    colors: COLORS.amber,
   },
 };
 
@@ -120,6 +171,11 @@ export function categoryMeta(name: string): CategoryMeta | undefined {
 
 export function categorySlug(name: string): string {
   return categoryMeta(name)?.slug ?? '';
+}
+
+/** Tailwind classes for a category's hue, neutral if the category is unknown. */
+export function categoryColors(name: string): CategoryColors {
+  return categoryMeta(name)?.colors ?? NEUTRAL;
 }
 
 /** 24x24 stroke icon markup for a category, or an empty string if unknown. */
