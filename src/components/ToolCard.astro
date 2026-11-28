@@ -1,5 +1,6 @@
 ---
 import { categoryColors } from '../lib/categories';
+import missingIcons from '../data/missing-icons.json';
 
 interface Props {
   name: string;
@@ -19,7 +20,13 @@ const getDomain = (url: string | undefined) => {
   try { return new URL(url).hostname; } catch { return null; }
 };
 const domain = getDomain(websiteUrl);
-const logoUrl = domain ? `https://icons.duckduckgo.com/ip3/${domain}.ico` : null;
+
+// DuckDuckGo answers a domain it doesn't know with a 404 and a grey arrow in
+// the body, which an <img> renders without firing onerror — so a card can't
+// detect it at runtime. scripts/check-icons.js finds them ahead of the build
+// and those tools fall back to the initial instead.
+const hasIcon = domain !== null && !(missingIcons as string[]).includes(domain);
+const logoUrl = hasIcon ? `https://icons.duckduckgo.com/ip3/${domain}.ico` : null;
 
 // Category colours come from src/lib/categories.ts, so the pill here, the dot
 // in the header dropdown and the card hover on the home page all use one hue
@@ -35,8 +42,8 @@ const cfg = categoryColors(category);
       {logoUrl ? (
         <img src={logoUrl} alt={`${name} logo`} width="32" height="32" class="rounded-lg shrink-0 border border-gray-100" loading="lazy" />
       ) : (
-        <div class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-          <span class="text-sm font-bold text-primary">{name.charAt(0)}</span>
+        <div class="w-8 h-8 rounded-lg bg-gray-50 border border-gray-100 flex items-center justify-center shrink-0">
+          <span class={`text-sm font-bold ${cfg.text}`}>{name.charAt(0)}</span>
         </div>
       )}
       <div>
