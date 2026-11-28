@@ -75,6 +75,30 @@ elif [ "$BEFORE" = "$AFTER" ]; then
   [ "$STREAK" -ge 2 ] && notify "No new tools for $STREAK weeks — candidate pool may be exhausted"
 else
   say "finished — committed $(git log --oneline -1 --format='%h %s')"
+
+  # New tools arrive with domains DuckDuckGo may not have a favicon for, and
+  # nothing detects that at runtime, so the list is refreshed here while the
+  # deploy for this run has not gone out yet. check-icons.js exits non-zero
+  # rather than write a result from a half-finished run; either way the file is
+  # restored unless a commit succeeds, so a bad night cannot strip logos.
+  say "refreshing the favicon list"
+  if npm run --silent check-icons >>"$LOG" 2>&1; then
+    if git diff --quiet -- src/data/missing-icons.json; then
+      say "favicon list unchanged"
+    elif git add src/data/missing-icons.json \
+      && git commit -m 'Refresh the list of tools with no favicon' >>"$LOG" 2>&1 \
+      && git push origin main >>"$LOG" 2>&1; then
+      say "favicon list updated — $(git log --oneline -1 --format='%h %s')"
+    else
+      say "WARNING: favicon list changed but could not be committed or pushed"
+      git reset -q -- src/data/missing-icons.json
+      git checkout -- src/data/missing-icons.json
+    fi
+  else
+    say "WARNING: check-icons failed — favicon list left as it was"
+    git checkout -- src/data/missing-icons.json
+  fi
+
   if ! ./scripts/check-deploy.sh "$(git rev-parse HEAD)" 900; then
     say "DEPLOY DID NOT LAND — see logs/deploy-check.log"
     notify "Discovery pushed but the site did not update — check Cloudflare Pages"

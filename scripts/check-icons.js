@@ -71,6 +71,18 @@ await Promise.all(
   }),
 );
 
+// Refuse to write a result built on a half-finished run. Unattended, this
+// script's output decides whether 309 cards show a logo, and a bad network
+// night that resolved nothing would otherwise quietly write an empty list.
+const UNKNOWN_LIMIT = Math.ceil(domains.length * 0.1);
+if (unknown.length > UNKNOWN_LIMIT) {
+  console.error(
+    `${unknown.length} of ${domains.length} domains unresolved, over the ${UNKNOWN_LIMIT} limit.`,
+  );
+  console.error('Leaving src/data/missing-icons.json as it was.');
+  process.exit(1);
+}
+
 missing.sort();
 await writeFile(OUT, JSON.stringify(missing, null, 2) + '\n');
 
