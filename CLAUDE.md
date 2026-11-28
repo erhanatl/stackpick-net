@@ -65,7 +65,7 @@ Seven fields, no more: `title, slug, category, type, description, date, content`
 
 `src/lib/categories.ts` is the single source of truth for category presentation: slug, stroke icon, blurb, and one hue per category. The hue drives the dot in the header dropdown, the pill on a tool card, the whole tool-card hover, and the home page category cards. Add a category there, not in a page.
 
-`src/pages/tools/[slug].astro` still carries its own `categorySlug` and `categoryColors` maps and has **not** been migrated. Two sources of truth, so changing a colour in the lib does not change that page.
+Every page now reads from the lib; there are no per-page category maps left.
 
 ## Tool logos
 

@@ -6,7 +6,7 @@ import guides from '../../data/guides.json';
 import { marked } from 'marked';
 import { parsePriceLines, pricingBadge } from '../../lib/pricing';
 import { composeDescription, shortPrice } from '../../lib/meta';
-import { categoryIcon } from '../../lib/categories';
+import { categoryIcon, categorySlug, categoryColors } from '../../lib/categories';
 
 export function getStaticPaths() {
   return tools
@@ -19,27 +19,12 @@ export function getStaticPaths() {
 
 const { tool } = Astro.props;
 
-const categorySlug: Record<string, string> = {
-  'CI/CD': 'ci-cd',
-  'Code Assistant': 'code-assistant',
-  'Monitoring': 'monitoring',
-  'Testing': 'testing',
-  'Security': 'security',
-  'IaC': 'iac',
-  'AI Code Review': 'ai-code-review',
-  'AIOps': 'aiops',
-};
-
-const categoryColors: Record<string, string> = {
-  'CI/CD': 'bg-blue-100 text-blue-800',
-  'Code Assistant': 'bg-purple-100 text-purple-800',
-  'Monitoring': 'bg-green-100 text-green-800',
-  'Testing': 'bg-orange-100 text-orange-800',
-  'Security': 'bg-red-100 text-red-800',
-  'IaC': 'bg-cyan-100 text-cyan-800',
-  'AI Code Review': 'bg-indigo-100 text-indigo-800',
-  'AIOps': 'bg-amber-100 text-amber-800',
-};
+// Slug and colour both come from src/lib/categories.ts. This page used to keep
+// its own copies, so a hue changed in the lib reached the cards and the header
+// but not here. The lib's helpers fall back to a neutral style themselves, so
+// the `|| 'bg-gray-100 ...'` guards that used to sit at each call site are gone.
+const catSlug = categorySlug(tool.category);
+const catColors = categoryColors(tool.category);
 
 const pricingStyle = pricingBadge(tool.pricing_model);
 
@@ -121,7 +106,7 @@ const faqs = [
         <span class="mx-2">/</span>
         <a href="/tools/" class="hover:text-primary">Tools</a>
         <span class="mx-2">/</span>
-        <a href={`/category/${categorySlug[tool.category]}/`} class="hover:text-primary">{tool.category}</a>
+        <a href={`/category/${catSlug}/`} class="hover:text-primary">{tool.category}</a>
         <span class="mx-2">/</span>
         <span class="text-text">{tool.tool_name}</span>
       </nav>
@@ -151,7 +136,7 @@ const faqs = [
             </div>
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-2 mb-2">
-                <span class={`text-xs font-semibold px-2.5 py-1 rounded-full ${categoryColors[tool.category] || 'bg-gray-100 text-gray-700'}`}>
+                <span class={`text-xs font-semibold px-2.5 py-1 rounded-full ${catColors.pill}`}>
                   {tool.category}
                 </span>
                 <span class={`text-xs font-semibold px-2.5 py-1 rounded-full border ${pricingStyle.bg} ${pricingStyle.border} ${pricingStyle.text}`}>
@@ -223,7 +208,7 @@ const faqs = [
             {relatedComparisons.length} Comparison{relatedComparisons.length > 1 ? 's' : ''}
           </a>
         )}
-        <a href={`/category/${categorySlug[tool.category]}/`} class="flex items-center gap-1.5 text-sm bg-white border border-border rounded-lg px-3 py-1.5 hover:border-primary hover:text-primary transition-colors">
+        <a href={`/category/${catSlug}/`} class="flex items-center gap-1.5 text-sm bg-white border border-border rounded-lg px-3 py-1.5 hover:border-primary hover:text-primary transition-colors">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
           All {tool.category} Tools
         </a>
@@ -403,7 +388,7 @@ const faqs = [
           <div class="flex items-center justify-between mb-6">
             <h2 class="text-2xl font-bold">Other {tool.category} Tools</h2>
             {allRelatedTools.length > 4 && (
-              <a href={`/category/${categorySlug[tool.category]}/`} class="text-primary hover:text-primary-dark font-medium text-sm">
+              <a href={`/category/${catSlug}/`} class="text-primary hover:text-primary-dark font-medium text-sm">
                 View all {allRelatedTools.length} tools &rarr;
               </a>
             )}
@@ -412,7 +397,7 @@ const faqs = [
             {relatedTools.map((related) => {
               const domain = related.website_url ? (() => { try { return new URL(related.website_url).hostname; } catch { return null; } })() : null;
               const logoUrl = domain ? `https://icons.duckduckgo.com/ip3/${domain}.ico` : null;
-              const colorClass = categoryColors[related.category] || 'bg-gray-100 text-gray-800';
+              const colorClass = categoryColors(related.category).pill;
               return (
                 <a href={`/tools/${related.slug}/`} class="card-hover block bg-white border border-border rounded-xl p-5 group">
                   <div class="flex items-start justify-between mb-3">
@@ -516,7 +501,7 @@ const faqs = [
         "itemListElement": [
           { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://stackpick.net/" },
           { "@type": "ListItem", "position": 2, "name": "Tools", "item": "https://stackpick.net/tools/" },
-          { "@type": "ListItem", "position": 3, "name": tool.category, "item": `https://stackpick.net/category/${categorySlug[tool.category]}/` },
+          { "@type": "ListItem", "position": 3, "name": tool.category, "item": `https://stackpick.net/category/${catSlug}/` },
           { "@type": "ListItem", "position": 4, "name": tool.tool_name }
         ]
       })} />
