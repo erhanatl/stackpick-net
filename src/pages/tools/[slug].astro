@@ -7,6 +7,7 @@ import { marked } from 'marked';
 import { parsePriceLines, pricingBadge } from '../../lib/pricing';
 import { composeDescription, shortPrice } from '../../lib/meta';
 import { categoryIcon, categorySlug, categoryColors } from '../../lib/categories';
+import { logoUrl } from '../../lib/logo';
 
 export function getStaticPaths() {
   return tools
@@ -34,12 +35,7 @@ const pricingStyle = pricingBadge(tool.pricing_model);
 // into the column — which made the most detailed pricing the hardest to read.
 const priceLines = parsePriceLines(tool.starting_price);
 
-const getDomain = (url: string | undefined) => {
-  if (!url) return null;
-  try { return new URL(url).hostname; } catch { return null; }
-};
-const toolDomain = getDomain(tool.website_url);
-const toolLogo = toolDomain ? `https://icons.duckduckgo.com/ip3/${toolDomain}.ico` : null;
+const toolLogo = logoUrl(tool.website_url);
 
 const lastUpdated = (tool as any).last_updated
   ? new Date((tool as any).last_updated).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
@@ -395,15 +391,14 @@ const faqs = [
           </div>
           <div class="grid md:grid-cols-2 gap-4">
             {relatedTools.map((related) => {
-              const domain = related.website_url ? (() => { try { return new URL(related.website_url).hostname; } catch { return null; } })() : null;
-              const logoUrl = domain ? `https://icons.duckduckgo.com/ip3/${domain}.ico` : null;
+              const relatedLogo = logoUrl(related.website_url);
               const colorClass = categoryColors(related.category).pill;
               return (
                 <a href={`/tools/${related.slug}/`} class="card-hover block bg-white border border-border rounded-xl p-5 group">
                   <div class="flex items-start justify-between mb-3">
                     <div class="flex items-center gap-3">
-                      {logoUrl ? (
-                        <img src={logoUrl} alt={`${related.tool_name} logo`} width="32" height="32" class="rounded-md shrink-0" loading="lazy" />
+                      {relatedLogo ? (
+                        <img src={relatedLogo} alt={`${related.tool_name} logo`} width="32" height="32" class="rounded-md shrink-0" loading="lazy" />
                       ) : (
                         <div class="w-8 h-8 rounded-md bg-gray-100 flex items-center justify-center shrink-0">
                           <span class="text-sm font-bold text-gray-400">{related.tool_name.charAt(0)}</span>

@@ -5,6 +5,7 @@ import { parsePriceLines } from '../../lib/pricing';
 import tools from '../../data/tools.json';
 import { marked } from 'marked';
 import { pricingBadge } from '../../lib/pricing';
+import { logoUrl } from '../../lib/logo';
 
 export function getStaticPaths() {
   return tools
@@ -28,13 +29,9 @@ const categorySlug: Record<string, string> = {
   'AIOps': 'aiops',
 };
 
-const getDomain = (url: string | undefined) => {
-  if (!url) return null;
-  try { return new URL(url).hostname; } catch { return null; }
-};
 
-const toolDomain = getDomain(tool.website_url);
-const toolLogo = toolDomain ? `https://icons.duckduckgo.com/ip3/${toolDomain}.ico` : null;
+
+const toolLogo = logoUrl(tool.website_url);
 
 // Same category tools for comparison
 const categoryTools = tools

@@ -11,14 +11,33 @@
  * that is what these build. It takes no size parameter; display size is a CSS
  * concern.
  *
- * A remote icon service can always fail, so callers should pair this with a
- * monogram underneath the image rather than trusting it to load.
+ * DuckDuckGo answers a domain it has not indexed with HTTP 404 and a grey
+ * placeholder arrow in the body. A browser renders that body regardless of the
+ * status, so the <img> loads "successfully" and never fires onerror — a
+ * monogram underneath with onerror="this.remove()" does NOT catch it. The only
+ * place to catch it is before the build: scripts/check-icons.js probes the
+ * domains and writes src/data/missing-icons.json, which logoUrl consults here.
+ *
+ * Keep the monogram fallback anyway. It covers a domain that stops resolving
+ * between two runs of the probe.
  */
+import missingIcons from '../data/missing-icons.json';
 
+const MISSING = new Set(missingIcons as string[]);
+
+/**
+ * The hostname exactly as the tool's URL gives it, www. included.
+ *
+ * Stripping www. looks like a tidy normalisation and is not: DuckDuckGo keys
+ * its index on the exact hostname. Measured over all 292 domains, stripping it
+ * costs six working icons (pulumi.com, opsramp.com, squadcast.com and others
+ * are indexed only under www.) and recovers none — the seven www. domains with
+ * no icon have none on the apex either.
+ */
 export function logoDomain(websiteUrl: string | undefined): string | null {
   if (!websiteUrl) return null;
   try {
-    return new URL(websiteUrl).hostname.replace(/^www\./, '');
+    return new URL(websiteUrl).hostname;
   } catch {
     return null;
   }
@@ -26,7 +45,8 @@ export function logoDomain(websiteUrl: string | undefined): string | null {
 
 export function logoUrl(websiteUrl: string | undefined): string | null {
   const domain = logoDomain(websiteUrl);
-  return domain ? `https://icons.duckduckgo.com/ip3/${domain}.ico` : null;
+  if (!domain || MISSING.has(domain)) return null;
+  return `https://icons.duckduckgo.com/ip3/${domain}.ico`;
 }
 
 /** First character for the monogram shown when no logo is available. */

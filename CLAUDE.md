@@ -69,7 +69,13 @@ Every page now reads from the lib; there are no per-page category maps left.
 
 ## Tool logos
 
-Logos come from `icons.duckduckgo.com/ip3/{domain}.ico`. For a domain it has not indexed, DuckDuckGo answers **404 with a grey placeholder arrow in the body**, which a browser renders happily — so the `<img>` never fires `onerror` and nothing detects it at runtime. `scripts/check-icons.js` probes the domains ahead of the build and writes `src/data/missing-icons.json`; those tools render the initial instead. The script refuses to write when more than 10% of domains are unresolved, so a bad network run cannot strip logos off every card.
+**`src/lib/logo.ts` is the only place that builds a logo URL.** Call `logoUrl(website_url)`; it returns `null` when there is no logo, and the caller renders a monogram.
+
+Logos come from `icons.duckduckgo.com/ip3/{domain}.ico`. For a domain it has not indexed, DuckDuckGo answers **404 with a grey placeholder arrow in the body**, which a browser renders happily — so the `<img>` never fires `onerror` and nothing detects it at runtime. An `onerror` fallback does not catch this. `scripts/check-icons.js` probes the domains ahead of the build and writes `src/data/missing-icons.json`, which `logoUrl` consults. The script refuses to write when more than 10% of domains are unresolved, so a bad network run cannot strip logos off every page.
+
+Do **not** strip `www.` from the hostname. It looks like a tidy normalisation and costs six working icons: DuckDuckGo indexes the exact hostname, and `pulumi.com`, `opsramp.com` and `squadcast.com` among others are only indexed under `www.`. `logoDomain()` and `check-icons.js` must normalise identically or the list is keyed on domains the site never requests.
+
+Two search UIs run in the browser (`index.astro`, `compare/index.astro`) and get their logo URLs resolved at build time through `define:vars`, since a client script cannot consult the list.
 
 ## Known schema drift (do not copy these patterns)
 

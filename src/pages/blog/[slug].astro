@@ -5,6 +5,7 @@ import guides from '../../data/guides.json';
 import tools from '../../data/tools.json';
 import categories from '../../data/categories.json';
 import { marked } from 'marked';
+import { logoUrl } from '../../lib/logo';
 
 export function getStaticPaths() {
   return guides.map(guide => ({
@@ -182,12 +183,11 @@ const xShareUrl = `https://twitter.com/intent/tweet?url=${encodeURIComponent(pag
               </div>
               <div class="grid sm:grid-cols-2 gap-4">
                 {relatedTools.map((tool) => {
-                  const domain = tool.website_url ? (() => { try { return new URL(tool.website_url).hostname; } catch { return null; } })() : null;
-                  const logoUrl = domain ? `https://icons.duckduckgo.com/ip3/${domain}.ico` : null;
+                  const logo = logoUrl(tool.website_url);
                   return (
                     <a href={`/tools/${tool.slug}/`} class="flex items-start gap-3 bg-white border border-border rounded-xl p-4 hover:shadow-md hover:border-primary/30 transition-all group">
-                      {logoUrl ? (
-                        <img src={logoUrl} alt={`${tool.tool_name} logo`} width="32" height="32" class="rounded-md shrink-0 mt-0.5" loading="lazy" />
+                      {logo ? (
+                        <img src={logo} alt={`${tool.tool_name} logo`} width="32" height="32" class="rounded-md shrink-0 mt-0.5" loading="lazy" />
                       ) : (
                         <div class="w-8 h-8 rounded-md bg-gray-100 flex items-center justify-center shrink-0 mt-0.5">
                           <span class="text-sm font-bold text-gray-400">{tool.tool_name.charAt(0)}</span>

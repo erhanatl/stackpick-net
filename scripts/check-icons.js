@@ -48,6 +48,9 @@ const tools = JSON.parse(await readFile(TOOLS, 'utf8')).filter((t) => t.status =
 const domains = [...new Set(
   tools
     .map((t) => {
+      // Must match logoDomain() in src/lib/logo.ts exactly, or the list is
+      // keyed on domains the site never asks for. That means keeping www.:
+      // DuckDuckGo indexes the exact hostname.
       try { return new URL(t.website_url).hostname; } catch { return null; }
     })
     .filter(Boolean),

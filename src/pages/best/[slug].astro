@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import tools from '../../data/tools.json';
 import comparisons from '../../data/comparisons.json';
 import hubPages from '../../data/hub-pages.json';
+import { logoUrl } from '../../lib/logo';
 
 export function getStaticPaths() {
   return hubPages.map(hub => ({
@@ -95,7 +96,7 @@ const catSlug = categorySlugMap[hub.category] || hub.category.toLowerCase();
         <h2 class="text-2xl font-bold mb-6">Our Top {topTools.length} Picks</h2>
         <div class="space-y-4">
           {topTools.map(({ rank, reason, tool }) => {
-            const domain = tool.website_url ? (() => { try { return new URL(tool.website_url).hostname; } catch { return ''; } })() : '';
+            const logo = logoUrl(tool.website_url);
             return (
               <div class={`cat-card bg-white border border-border rounded-xl p-6 hover:shadow-md transition-all ${cfg.borderClass}`}>
                 <div class="flex items-start gap-4">
@@ -104,8 +105,8 @@ const catSlug = categorySlugMap[hub.category] || hub.category.toLowerCase();
                   </div>
                   <div class="flex-1 min-w-0">
                     <div class="flex items-center gap-3 mb-2">
-                      {domain && (
-                        <img src={`https://icons.duckduckgo.com/ip3/${domain}.ico`} alt="" class="w-6 h-6 rounded" />
+                      {logo && (
+                        <img src={logo} alt="" class="w-6 h-6 rounded" />
                       )}
                       <a href={`/tools/${tool.slug}/`} class="text-xl font-bold hover:text-primary transition-colors">
                         {tool.tool_name}
@@ -169,10 +170,10 @@ const catSlug = categorySlugMap[hub.category] || hub.category.toLowerCase();
         </div>
         <div class="grid md:grid-cols-2 gap-3">
           {categoryTools.map(t => {
-            const domain = t.website_url ? (() => { try { return new URL(t.website_url).hostname; } catch { return ''; } })() : '';
+            const logo = logoUrl(t.website_url);
             return (
               <a href={`/tools/${t.slug}/`} class={`flex items-center gap-3 bg-white border border-border rounded-lg p-4 hover:shadow-sm transition-all group ${cfg.hoverBorder}`}>
-                {domain && <img src={`https://icons.duckduckgo.com/ip3/${domain}.ico`} alt="" class="w-6 h-6 rounded shrink-0" />}
+                {logo && <img src={logo} alt="" class="w-6 h-6 rounded shrink-0" />}
                 <div class="min-w-0">
                   <p class="font-medium group-hover:text-primary transition-colors truncate">{t.tool_name}</p>
                   <p class="text-xs text-text-muted truncate">{t.starting_price} · {t.pricing_model}</p>
