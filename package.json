@@ -17,7 +17,9 @@
     "compare": "node scripts/add-comparison.js",
     "guide": "node scripts/add-guide.js",
     "check-content": "node scripts/check-new-content.js",
-    "check-icons": "node scripts/check-icons.js"
+    "check-icons": "node scripts/check-icons.js",
+    "check-guide": "node scripts/check-new-guide.js",
+    "write-guide": "./scripts/guide-writer.sh"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.80.0",
