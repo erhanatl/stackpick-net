@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>net.stackpick.biweekly-guide</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>/Users/erhan/dev/stackpick-net-astro/scripts/biweekly-guide.sh</string>
+    </array>
+
+    <key>WorkingDirectory</key>
+    <string>/Users/erhan/dev/stackpick-net-astro</string>
+
+    <!-- The 1st and 15th at 11:30, so roughly every 15 days. launchd has no
+         "every N days", and StartInterval would drift and fire on every load;
+         two fixed days of the month stay predictable.
+         11:30 keeps clear of the daily update at 09:30 and the Wednesday
+         discovery run at 10:30, so no two jobs contend for src/data.
+         Change Day/Hour/Minute to move it, then reload:
+         launchctl bootout gui/$(id -u)/net.stackpick.biweekly-guide
+         launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/net.stackpick.biweekly-guide.plist -->
+    <key>StartCalendarInterval</key>
+    <array>
+        <dict>
+            <key>Day</key>
+            <integer>1</integer>
+            <key>Hour</key>
+            <integer>11</integer>
+            <key>Minute</key>
+            <integer>30</integer>
+        </dict>
+        <dict>
+            <key>Day</key>
+            <integer>15</integer>
+            <key>Hour</key>
+            <integer>11</integer>
+            <key>Minute</key>
+            <integer>30</integer>
+        </dict>
+    </array>
+
+    <!-- If the Mac was asleep at 11:30, run once on wake instead of skipping. -->
+    <key>RunAtLoad</key>
+    <false/>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/Users/erhan/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+        <key>HOME</key>
+        <string>/Users/erhan</string>
+    </dict>
+
+    <key>StandardOutPath</key>
+    <string>/Users/erhan/dev/stackpick-net-astro/logs/launchd-guide.out.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/erhan/dev/stackpick-net-astro/logs/launchd-guide.err.log</string>
+
+    <key>ProcessType</key>
+    <string>Background</string>
+</dict>
+</plist>

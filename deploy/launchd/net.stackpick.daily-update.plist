@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>net.stackpick.daily-update</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>/Users/erhan/dev/stackpick-net-astro/scripts/daily-update.sh</string>
+    </array>
+
+    <key>WorkingDirectory</key>
+    <string>/Users/erhan/dev/stackpick-net-astro</string>
+
+    <!-- Change Hour/Minute to move the run. Reload afterwards:
+         launchctl bootout gui/$(id -u)/net.stackpick.daily-update
+         launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/net.stackpick.daily-update.plist -->
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key>
+        <integer>9</integer>
+        <key>Minute</key>
+        <integer>30</integer>
+    </dict>
+
+    <!-- If the Mac was asleep at 09:30, run once on wake instead of skipping the day. -->
+    <key>RunAtLoad</key>
+    <false/>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/Users/erhan/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+        <key>HOME</key>
+        <string>/Users/erhan</string>
+    </dict>
+
+    <key>StandardOutPath</key>
+    <string>/Users/erhan/dev/stackpick-net-astro/logs/launchd.out.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/erhan/dev/stackpick-net-astro/logs/launchd.err.log</string>
+
+    <key>ProcessType</key>
+    <string>Background</string>
+</dict>
+</plist>

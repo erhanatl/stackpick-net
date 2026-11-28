@@ -19,7 +19,9 @@
     "check-content": "node scripts/check-new-content.js",
     "check-icons": "node scripts/check-icons.js",
     "check-guide": "node scripts/check-new-guide.js",
-    "write-guide": "./scripts/guide-writer.sh"
+    "write-guide": "./scripts/guide-writer.sh",
+    "launchd": "./scripts/install-launchd.sh",
+    "launchd-check": "./scripts/install-launchd.sh --check"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.80.0",

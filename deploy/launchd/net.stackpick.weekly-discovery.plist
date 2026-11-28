@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>net.stackpick.weekly-discovery</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>/Users/erhan/dev/stackpick-net-astro/scripts/weekly-discovery.sh</string>
+    </array>
+
+    <key>WorkingDirectory</key>
+    <string>/Users/erhan/dev/stackpick-net-astro</string>
+
+    <!-- Wednesday 10:30. Weekday 3 is Wednesday — midweek, because the Mac is
+         not reliably on at weekends and a missed window only runs on next wake.
+         An hour after the daily update-check so the two never contend for
+         src/data/tools.json.
+         Change Hour/Minute/Weekday to move it, then reload:
+         launchctl bootout gui/$(id -u)/net.stackpick.weekly-discovery
+         launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/net.stackpick.weekly-discovery.plist -->
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Weekday</key>
+        <integer>3</integer>
+        <key>Hour</key>
+        <integer>10</integer>
+        <key>Minute</key>
+        <integer>30</integer>
+    </dict>
+
+    <key>RunAtLoad</key>
+    <false/>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>PATH</key>
+        <string>/Users/erhan/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+        <key>HOME</key>
+        <string>/Users/erhan</string>
+    </dict>
+
+    <key>StandardOutPath</key>
+    <string>/Users/erhan/dev/stackpick-net-astro/logs/discovery-launchd.out.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/erhan/dev/stackpick-net-astro/logs/discovery-launchd.err.log</string>
+
+    <key>ProcessType</key>
+    <string>Background</string>
+</dict>
+</plist>
