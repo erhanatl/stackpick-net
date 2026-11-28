@@ -27,8 +27,8 @@ const logoUrl = domain ? `https://icons.duckduckgo.com/ip3/${domain}.ico` : null
 const cfg = categoryColors(category);
 ---
 
-<a href={`/tools/${slug}/`} class="card-hover block bg-white rounded-xl border border-border p-6 group relative overflow-hidden">
-  <div class="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-primary to-accent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+<a href={`/tools/${slug}/`} class="card-hover block bg-white rounded-xl border border-border p-6 group relative overflow-hidden" style={`--card-accent: ${cfg.accentVar}`}>
+  <div class={`absolute top-0 left-0 right-0 h-0.5 opacity-0 group-hover:opacity-100 transition-opacity ${cfg.bar}`}></div>
 
   <div class="flex items-start justify-between mb-3">
     <div class="flex items-center gap-3">
@@ -40,7 +40,7 @@ const cfg = categoryColors(category);
         </div>
       )}
       <div>
-        <h3 class="text-base font-semibold group-hover:text-primary transition-colors leading-tight">{name}</h3>
+        <h3 class={`text-base font-semibold transition-colors leading-tight ${cfg.hoverText}`}>{name}</h3>
         <p class="text-xs text-text-muted">{vendor}</p>
       </div>
     </div>
@@ -55,6 +55,6 @@ const cfg = categoryColors(category);
       <span class="font-semibold text-text">{startingPrice}</span>
       <span class="text-text-muted"> · {pricingModel}</span>
     </div>
-    <span class="text-primary opacity-0 group-hover:opacity-100 transition-opacity text-xs font-medium">View →</span>
+    <span class={`opacity-0 group-hover:opacity-100 transition-opacity text-xs font-medium ${cfg.text}`}>View →</span>
   </div>
 </a>

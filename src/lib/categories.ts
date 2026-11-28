@@ -54,6 +54,16 @@ export interface CategoryColors {
   hoverIconBg: string;
   /** Hover border for a category card */
   hoverBorder: string;
+  /** Solid text colour in this hue, for small links on a tool card */
+  text: string;
+  /** The accent rule across the top of a tool card on hover */
+  bar: string;
+  /**
+   * The hue as a bare CSS value, for `--card-accent`. .card-hover in
+   * global.css sets a tool card's hover border from this, falling back to
+   * violet for the cards that are not tied to a category.
+   */
+  accentVar: string;
 }
 
 const s = (d: string) => `<path d="${d}" />`;
@@ -63,14 +73,14 @@ const s = (d: string) => `<path d="${d}" />`;
  * is written out in full here rather than interpolated from the hue.
  */
 const COLORS: Record<string, CategoryColors> = {
-  blue:   { pill: 'bg-blue-50 text-blue-700 border-blue-200',       dot: 'bg-blue-400',   hoverText: 'group-hover:text-blue-700',   hoverIconBg: 'group-hover:bg-blue-50',   hoverBorder: 'hover:border-blue-300' },
-  purple: { pill: 'bg-purple-50 text-purple-700 border-purple-200', dot: 'bg-purple-400', hoverText: 'group-hover:text-purple-700', hoverIconBg: 'group-hover:bg-purple-50', hoverBorder: 'hover:border-purple-300' },
-  green:  { pill: 'bg-green-50 text-green-700 border-green-200',    dot: 'bg-green-400',  hoverText: 'group-hover:text-green-700',  hoverIconBg: 'group-hover:bg-green-50',  hoverBorder: 'hover:border-green-300' },
-  red:    { pill: 'bg-red-50 text-red-700 border-red-200',          dot: 'bg-red-400',    hoverText: 'group-hover:text-red-700',    hoverIconBg: 'group-hover:bg-red-50',    hoverBorder: 'hover:border-red-300' },
-  orange: { pill: 'bg-orange-50 text-orange-700 border-orange-200', dot: 'bg-orange-400', hoverText: 'group-hover:text-orange-700', hoverIconBg: 'group-hover:bg-orange-50', hoverBorder: 'hover:border-orange-300' },
-  cyan:   { pill: 'bg-cyan-50 text-cyan-700 border-cyan-200',       dot: 'bg-cyan-400',   hoverText: 'group-hover:text-cyan-700',   hoverIconBg: 'group-hover:bg-cyan-50',   hoverBorder: 'hover:border-cyan-300' },
-  indigo: { pill: 'bg-indigo-50 text-indigo-700 border-indigo-200', dot: 'bg-indigo-400', hoverText: 'group-hover:text-indigo-700', hoverIconBg: 'group-hover:bg-indigo-50', hoverBorder: 'hover:border-indigo-300' },
-  amber:  { pill: 'bg-amber-50 text-amber-700 border-amber-200',    dot: 'bg-amber-400',  hoverText: 'group-hover:text-amber-700',  hoverIconBg: 'group-hover:bg-amber-50',  hoverBorder: 'hover:border-amber-300' },
+  blue:   { pill: 'bg-blue-50 text-blue-700 border-blue-200',       dot: 'bg-blue-400',   hoverText: 'group-hover:text-blue-700',   hoverIconBg: 'group-hover:bg-blue-50',   hoverBorder: 'hover:border-blue-300' , text: 'text-blue-700', bar: 'bg-gradient-to-r from-blue-400 to-blue-600', accentVar: 'var(--color-blue-300)' },
+  purple: { pill: 'bg-purple-50 text-purple-700 border-purple-200', dot: 'bg-purple-400', hoverText: 'group-hover:text-purple-700', hoverIconBg: 'group-hover:bg-purple-50', hoverBorder: 'hover:border-purple-300' , text: 'text-purple-700', bar: 'bg-gradient-to-r from-purple-400 to-purple-600', accentVar: 'var(--color-purple-300)' },
+  green:  { pill: 'bg-green-50 text-green-700 border-green-200',    dot: 'bg-green-400',  hoverText: 'group-hover:text-green-700',  hoverIconBg: 'group-hover:bg-green-50',  hoverBorder: 'hover:border-green-300' , text: 'text-green-700', bar: 'bg-gradient-to-r from-green-400 to-green-600', accentVar: 'var(--color-green-300)' },
+  red:    { pill: 'bg-red-50 text-red-700 border-red-200',          dot: 'bg-red-400',    hoverText: 'group-hover:text-red-700',    hoverIconBg: 'group-hover:bg-red-50',    hoverBorder: 'hover:border-red-300' , text: 'text-red-700', bar: 'bg-gradient-to-r from-red-400 to-red-600', accentVar: 'var(--color-red-300)' },
+  orange: { pill: 'bg-orange-50 text-orange-700 border-orange-200', dot: 'bg-orange-400', hoverText: 'group-hover:text-orange-700', hoverIconBg: 'group-hover:bg-orange-50', hoverBorder: 'hover:border-orange-300' , text: 'text-orange-700', bar: 'bg-gradient-to-r from-orange-400 to-orange-600', accentVar: 'var(--color-orange-300)' },
+  cyan:   { pill: 'bg-cyan-50 text-cyan-700 border-cyan-200',       dot: 'bg-cyan-400',   hoverText: 'group-hover:text-cyan-700',   hoverIconBg: 'group-hover:bg-cyan-50',   hoverBorder: 'hover:border-cyan-300' , text: 'text-cyan-700', bar: 'bg-gradient-to-r from-cyan-400 to-cyan-600', accentVar: 'var(--color-cyan-300)' },
+  indigo: { pill: 'bg-indigo-50 text-indigo-700 border-indigo-200', dot: 'bg-indigo-400', hoverText: 'group-hover:text-indigo-700', hoverIconBg: 'group-hover:bg-indigo-50', hoverBorder: 'hover:border-indigo-300' , text: 'text-indigo-700', bar: 'bg-gradient-to-r from-indigo-400 to-indigo-600', accentVar: 'var(--color-indigo-300)' },
+  amber:  { pill: 'bg-amber-50 text-amber-700 border-amber-200',    dot: 'bg-amber-400',  hoverText: 'group-hover:text-amber-700',  hoverIconBg: 'group-hover:bg-amber-50',  hoverBorder: 'hover:border-amber-300' , text: 'text-amber-700', bar: 'bg-gradient-to-r from-amber-400 to-amber-600', accentVar: 'var(--color-amber-300)' },
 };
 
 /** Falls back to the old neutral treatment for a category not in CATEGORIES. */
@@ -80,6 +90,9 @@ const NEUTRAL: CategoryColors = {
   hoverText: 'group-hover:text-primary',
   hoverIconBg: 'group-hover:bg-primary/5',
   hoverBorder: 'hover:border-primary/40',
+  text: 'text-primary',
+  bar: 'bg-gradient-to-r from-primary to-accent',
+  accentVar: '#c4b5fd',
 };
 
 export const CATEGORIES: Record<CategoryName, CategoryMeta> = {

@@ -52,7 +52,8 @@ html {
 .card-hover:hover {
   transform: translateY(-2px);
   box-shadow: 0 8px 25px -5px rgba(124, 58, 237, 0.12), 0 4px 10px -6px rgba(0, 0, 0, 0.05);
-  border-color: #c4b5fd;
+  /* Tool cards pass their category's hue; everything else keeps the violet. */
+  border-color: var(--card-accent, #c4b5fd);
 }
 
 /* Fade in animation */
