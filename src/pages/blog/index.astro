@@ -3,8 +3,35 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import guides from '../../data/guides.json';
 
 const sortedGuides = [...guides].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-const bestToolsGuides = sortedGuides.filter(g => g.type === 'best-tools');
-const howToChooseGuides = sortedGuides.filter(g => g.type === 'how-to-choose');
+// Sections are derived from the data rather than listed by hand. They used to
+// be two hardcoded blocks, which silently dropped every buyer-guide: eight
+// guides had a page and a sitemap entry but no way in from here, while the
+// heading above still counted them.
+const TYPE_LABELS: Record<string, string> = {
+  'best-tools': 'Best Tools',
+  'how-to-choose': 'How to Choose',
+  'buyer-guide': 'Buyer Guides',
+};
+const TYPE_BADGES: Record<string, string> = {
+  'best-tools': 'bg-primary/10 text-primary',
+  'how-to-choose': 'bg-accent/10 text-secondary',
+  'buyer-guide': 'bg-emerald-50 text-emerald-700',
+};
+// Known types keep their order; anything new shows up at the end, labelled
+// from its own slug, rather than vanishing.
+const TYPE_ORDER = Object.keys(TYPE_LABELS);
+const presentTypes = [...new Set(sortedGuides.map(g => g.type))].sort((a, b) => {
+  const ia = TYPE_ORDER.indexOf(a), ib = TYPE_ORDER.indexOf(b);
+  return (ia === -1 ? TYPE_ORDER.length : ia) - (ib === -1 ? TYPE_ORDER.length : ib);
+});
+const titleCase = (slug: string) =>
+  slug.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+const sections = presentTypes.map(type => ({
+  type,
+  label: TYPE_LABELS[type] ?? titleCase(type),
+  badge: TYPE_BADGES[type] ?? 'bg-gray-100 text-text-muted',
+  guides: sortedGuides.filter(g => g.type === type),
+}));
 
 function estimateReadingTime(content: string): number {
   const words = content.split(/\s+/).length;
@@ -47,8 +74,9 @@ function estimateReadingTime(content: string): number {
           class="px-4 py-2.5 rounded-lg border border-gray-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-primary/50"
         >
           <option value="">All Types</option>
-          <option value="best-tools">Best Tools</option>
-          <option value="how-to-choose">How to Choose</option>
+          {sections.map((section) => (
+            <option value={section.type}>{section.label}</option>
+          ))}
         </select>
       </div>
 
@@ -60,11 +88,11 @@ function estimateReadingTime(content: string): number {
         </div>
       )}
 
-      {bestToolsGuides.length > 0 && (
-        <div id="best-tools-section" class="mb-12">
-          <h2 class="text-2xl font-bold mb-6">Best Tools</h2>
+      {sections.map((section) => (
+        <div id={`${section.type}-section`} data-section={section.type} class="mb-12">
+          <h2 class="text-2xl font-bold mb-6">{section.label}</h2>
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {bestToolsGuides.map((guide) => (
+            {section.guides.map((guide) => (
               <a
                 href={`/blog/${guide.slug}/`}
                 class="guide-card bg-white border border-border rounded-xl p-6 hover:shadow-md transition-shadow group"
@@ -74,7 +102,7 @@ function estimateReadingTime(content: string): number {
                 data-type={guide.type}
               >
                 <div class="flex items-center gap-2 mb-3">
-                  <span class="text-xs font-medium bg-primary/10 text-primary px-2 py-0.5 rounded-full">{guide.category}</span>
+                  <span class={`text-xs font-medium px-2 py-0.5 rounded-full ${section.badge}`}>{guide.category}</span>
                   <span class="text-xs text-text-muted">{estimateReadingTime(guide.content)} min read</span>
                 </div>
                 <h3 class="font-semibold text-lg group-hover:text-primary transition-colors mb-2">{guide.title}</h3>
@@ -84,33 +112,7 @@ function estimateReadingTime(content: string): number {
             ))}
           </div>
         </div>
-      )}
-
-      {howToChooseGuides.length > 0 && (
-        <div id="how-to-choose-section" class="mb-12">
-          <h2 class="text-2xl font-bold mb-6">How to Choose</h2>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {howToChooseGuides.map((guide) => (
-              <a
-                href={`/blog/${guide.slug}/`}
-                class="guide-card bg-white border border-border rounded-xl p-6 hover:shadow-md transition-shadow group"
-                data-title={guide.title.toLowerCase()}
-                data-description={guide.description.toLowerCase()}
-                data-category={guide.category.toLowerCase()}
-                data-type={guide.type}
-              >
-                <div class="flex items-center gap-2 mb-3">
-                  <span class="text-xs font-medium bg-accent/10 text-secondary px-2 py-0.5 rounded-full">{guide.category}</span>
-                  <span class="text-xs text-text-muted">{estimateReadingTime(guide.content)} min read</span>
-                </div>
-                <h3 class="font-semibold text-lg group-hover:text-primary transition-colors mb-2">{guide.title}</h3>
-                <p class="text-sm text-text-muted line-clamp-2">{guide.description}</p>
-                <p class="text-xs text-text-muted mt-3">{new Date(guide.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
-              </a>
-            ))}
-          </div>
-        </div>
-      )}
+      ))}
 
       <p id="no-results" class="hidden text-center text-text-muted py-12">No guides found matching your search.</p>
 
@@ -120,16 +122,14 @@ function estimateReadingTime(content: string): number {
         const cards = document.querySelectorAll('.guide-card');
         const noResults = document.getElementById('no-results');
         const searchCount = document.getElementById('search-count');
-        const bestToolsSection = document.getElementById('best-tools-section');
-        const howToChooseSection = document.getElementById('how-to-choose-section');
+        const sections = document.querySelectorAll<HTMLElement>('[data-section]');
         const total = cards.length;
 
         function filterGuides() {
           const query = searchInput.value.toLowerCase().trim();
           const type = typeFilter.value;
           let visible = 0;
-          let bestToolsVisible = 0;
-          let howToChooseVisible = 0;
+          const perType = new Map();
 
           cards.forEach(card => {
             const matchesSearch = !query ||
@@ -141,13 +141,15 @@ function estimateReadingTime(content: string): number {
             card.style.display = show ? '' : 'none';
             if (show) {
               visible++;
-              if (card.dataset.type === 'best-tools') bestToolsVisible++;
-              if (card.dataset.type === 'how-to-choose') howToChooseVisible++;
+              perType.set(card.dataset.type, (perType.get(card.dataset.type) || 0) + 1);
             }
           });
 
-          if (bestToolsSection) bestToolsSection.style.display = bestToolsVisible > 0 ? '' : 'none';
-          if (howToChooseSection) howToChooseSection.style.display = howToChooseVisible > 0 ? '' : 'none';
+          // A section with nothing left in it hides, so the page never shows a
+          // heading above an empty grid.
+          sections.forEach(section => {
+            section.style.display = (perType.get(section.dataset.section) || 0) > 0 ? '' : 'none';
+          });
 
           noResults.classList.toggle('hidden', visible > 0);
 
