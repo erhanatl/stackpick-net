@@ -7,6 +7,6 @@
   </defs>
   <rect width="1200" height="630" fill="url(#bg)"/>
   <text x="600" y="250" text-anchor="middle" font-family="Arial,sans-serif" font-size="72" font-weight="bold" fill="white">Stackpick</text>
-  <text x="600" y="330" text-anchor="middle" font-family="Arial,sans-serif" font-size="32" fill="#06b6d4">Best AI Tools for DevOps</text>
+  <text x="600" y="330" text-anchor="middle" font-family="Arial,sans-serif" font-size="32" fill="#ff7a45">Best AI Tools for DevOps</text>
   <text x="600" y="410" text-anchor="middle" font-family="Arial,sans-serif" font-size="22" fill="#94a3b8">Compare · Review · Pick</text>
 </svg>

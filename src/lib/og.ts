@@ -39,14 +39,16 @@ export interface OgParams {
   subtitle?: string;
   /** Optional category label shown as a pill */
   category?: string;
-  /** Accent color for the eyebrow/badge — defaults to brand violet */
+  /** Accent color for the eyebrow/badge — defaults to the brand accent */
   accent?: string;
 }
 
-const BRAND_VIOLET = '#7c3aed';
-const BRAND_CYAN = '#06b6d4';
+// Cards render on DARK_BG, so the accent is the on-dark step (brand-400), not
+// the working colour used on white.
+const BRAND_ACCENT = '#ff7a45';
+const BRAND_ACCENT_SOFT = '#ffa17e';
 const DARK_BG = '#0f172a';
-const DARK_INDIGO = '#1e1b4b';
+const DARK_WARM = '#241812';
 
 // Build a satori-compatible element tree (no JSX).
 // Satori requires every <div> with more than one child to declare
@@ -68,7 +70,7 @@ function el(type: string, props: Record<string, unknown>, ...children: unknown[]
 }
 
 export async function generateOg(params: OgParams): Promise<Buffer> {
-  const accent = params.accent || BRAND_VIOLET;
+  const accent = params.accent || BRAND_ACCENT;
 
   // Truncate title to avoid layout breaking
   const title = params.title.length > 90 ? params.title.slice(0, 87) + '…' : params.title;
@@ -171,7 +173,7 @@ export async function generateOg(params: OgParams): Promise<Buffer> {
         flexDirection: 'column',
         justifyContent: 'space-between',
         padding: '64px 72px',
-        background: `linear-gradient(135deg, ${DARK_BG} 0%, ${DARK_INDIGO} 50%, ${DARK_BG} 100%)`,
+        background: `linear-gradient(135deg, ${DARK_BG} 0%, ${DARK_WARM} 50%, ${DARK_BG} 100%)`,
         fontFamily: 'Inter',
         color: 'white',
       },
@@ -199,7 +201,7 @@ export async function generateOg(params: OgParams): Promise<Buffer> {
           width: '10px',
           height: '10px',
           borderRadius: '5px',
-          background: BRAND_CYAN,
+          background: BRAND_ACCENT_SOFT,
         },
       })
     ),

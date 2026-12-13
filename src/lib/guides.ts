@@ -11,8 +11,8 @@ export interface GuideTypeMeta {
 }
 
 const TYPES: Record<string, GuideTypeMeta> = {
-  'best-tools': { label: 'Best Tools', badge: 'bg-primary/10 text-primary' },
-  'how-to-choose': { label: 'How to Choose', badge: 'bg-accent/10 text-secondary' },
+  'best-tools': { label: 'Best Tools', badge: 'bg-brand-50 text-brand-700' },
+  'how-to-choose': { label: 'How to Choose', badge: 'bg-slate-100 text-slate-700' },
   'buyer-guide': { label: 'Buyer Guides', badge: 'bg-emerald-50 text-emerald-700' },
 };
 

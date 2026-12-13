@@ -6,6 +6,7 @@ import tools from '../../data/tools.json';
 import categories from '../../data/categories.json';
 import { marked } from 'marked';
 import { logoUrl } from '../../lib/logo';
+import { guideType } from '../../lib/guides';
 
 export function getStaticPaths() {
   return guides.map(guide => ({
@@ -34,14 +35,10 @@ const publishedTools = tools.filter(t => t.status === 'Published');
 const allCategoryTools = publishedTools.filter(t => t.category === guide.category);
 const relatedTools = allCategoryTools.sort((a, b) => a.tool_name.localeCompare(b.tool_name)).slice(0, 6);
 
-const typeBadge = guide.type === 'best-tools' ? 'Best Tools'
-  : guide.type === 'buyer-guide' ? 'Buyer Guide'
-  : 'How to Choose';
-const typeBadgeClass = guide.type === 'best-tools'
-  ? 'bg-violet-100 text-violet-700'
-  : guide.type === 'buyer-guide'
-    ? 'bg-orange-100 text-orange-700'
-    : 'bg-cyan-100 text-cyan-700';
+// Third copy of this map, now retired. It labelled buyer guides "Buyer Guide"
+// where the shared one says "Buyer Guides", and painted them orange, which the
+// brand accent has since taken.
+const { label: typeBadge, badge: typeBadgeClass } = guideType(guide.type);
 
 // Extract ToC headings from raw markdown (h2 and h3 only)
 const tocHeadings: { level: number; text: string; id: string }[] = [];
@@ -94,9 +91,9 @@ const xShareUrl = `https://twitter.com/intent/tweet?url=${encodeURIComponent(pag
       </nav>
 
       <!-- Gradient Hero Header -->
-      <header class="relative overflow-hidden bg-gradient-to-br from-violet-50 via-white to-cyan-50 border border-violet-100 rounded-2xl p-7 md:p-10 mb-10">
-        <div class="absolute -top-12 -right-12 w-48 h-48 bg-violet-200/20 rounded-full pointer-events-none"></div>
-        <div class="absolute -bottom-8 -left-8 w-32 h-32 bg-cyan-200/20 rounded-full pointer-events-none"></div>
+      <header class="relative overflow-hidden bg-gradient-to-br from-brand-50 via-white to-slate-50 border border-brand-100 rounded-2xl p-7 md:p-10 mb-10">
+        <div class="absolute -top-12 -right-12 w-48 h-48 bg-brand-200/25 rounded-full pointer-events-none"></div>
+        <div class="absolute -bottom-8 -left-8 w-32 h-32 bg-slate-200/30 rounded-full pointer-events-none"></div>
         <div class="relative">
           <!-- Badges -->
           <div class="flex flex-wrap items-center gap-2 mb-4">
@@ -161,7 +158,7 @@ const xShareUrl = `https://twitter.com/intent/tweet?url=${encodeURIComponent(pag
               prose-strong:text-secondary
               prose-code:bg-gray-100 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:text-sm prose-code:font-mono prose-code:text-secondary prose-code:before:content-none prose-code:after:content-none
               prose-pre:bg-gray-900 prose-pre:text-gray-100
-              prose-blockquote:border-l-primary prose-blockquote:bg-violet-50 prose-blockquote:rounded-r-lg prose-blockquote:py-1
+              prose-blockquote:border-l-primary prose-blockquote:bg-brand-50 prose-blockquote:rounded-r-lg prose-blockquote:py-1
               prose-table:text-sm prose-table:w-full
               prose-thead:bg-secondary prose-th:text-white prose-th:font-semibold prose-th:p-3
               prose-td:border prose-td:border-gray-200 prose-td:p-3

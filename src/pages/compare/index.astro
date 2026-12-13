@@ -253,7 +253,7 @@ const comparisonsWithMeta = comparisons.map(comp => {
 
       const headers = selected.map(t => {
         const logo = t.logo ? `<img src="${t.logo}" alt="" width="20" height="20" class="rounded inline-block mr-1 align-middle">` : '';
-        return `<th class="text-center p-4 font-semibold"><a href="/tools/${t.slug}/" class="hover:text-cyan-400 transition-colors">${logo}${t.tool_name}</a></th>`;
+        return `<th class="text-center p-4 font-semibold"><a href="/tools/${t.slug}/" class="hover:text-brand-400 transition-colors">${logo}${t.tool_name}</a></th>`;
       }).join('');
 
       const pricingRow = selected.map(t =>

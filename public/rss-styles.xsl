@@ -20,7 +20,7 @@
             line-height: 1.6;
           }
           .banner {
-            background: linear-gradient(135deg, #7c3aed 0%, #06b6d4 100%);
+            background: linear-gradient(135deg, #9a330e 0%, #f2551c 100%);
             color: white;
             padding: 1rem 1.25rem;
             border-radius: 12px;
@@ -36,7 +36,7 @@
             padding: 1.5rem 0;
           }
           .item h2 { font-size: 1.25rem; margin: 0 0 0.5rem; }
-          .item h2 a { color: #7c3aed; text-decoration: none; }
+          .item h2 a { color: #9a330e; text-decoration: none; }
           .item h2 a:hover { text-decoration: underline; }
           .meta { color: #64748b; font-size: 0.875rem; margin-bottom: 0.5rem; }
           .meta .cat {

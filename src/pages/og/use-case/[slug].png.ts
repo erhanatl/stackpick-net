@@ -22,7 +22,7 @@ export const GET: APIRoute = async ({ props }) => {
     eyebrow: 'Use Case',
     title: uc.title,
     subtitle: uc.headline,
-    accent: accentMap[uc.accentColor] || '#7c3aed',
+    accent: accentMap[uc.accentColor] || '#ff7a45',
   });
   return new Response(png, {
     headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=31536000, immutable' },

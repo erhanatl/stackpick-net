@@ -2,18 +2,41 @@
 @plugin "@tailwindcss/typography";
 
 @theme {
-  --color-primary: #7c3aed;
-  --color-primary-dark: #6d28d9;
+  /* Brand ramp — vermilion. Each step has one job and they are not
+     interchangeable; the design system explains why. Short version: orange has
+     a contrast dead zone between ~3.5:1 and ~4.3:1 on white where neither white
+     nor dark text clears AA, so no single orange can be fill, link and badge
+     ink at once the way violet-600 was. */
+  --color-brand-50: #fff4f0;   /* tint backgrounds */
+  --color-brand-100: #ffe4d9;  /* borders on those tints */
+  --color-brand-200: #ffc7b0;  /* decorative only */
+  --color-brand-300: #ffa17e;  /* decorative only */
+  --color-brand-400: #ff7a45;  /* text on dark surfaces — 6.90:1 on #0f172a */
+  --color-brand-500: #f2551c;  /* shapes, never text — 3.45:1 on white */
+  --color-brand-700: #9a330e;  /* the working colour on white — 7.36:1 both ways */
+  --color-brand-800: #7e2a0c;  /* hover/pressed — 9.44:1 */
+  --color-brand-900: #73290f;
+
+  /* Aliases. Around 300 utility classes still say primary/accent, so these
+     keep working and simply turn orange. Written as literals, not var(), so
+     the opacity modifiers (bg-primary/10) still compile. */
+  --color-primary: #9a330e;
+  --color-primary-dark: #7e2a0c;
+  --color-accent: #ff7a45;
+
   --color-secondary: #0f172a;
-  --color-accent: #06b6d4;
   --color-surface: #f8fafc;
   --color-surface-alt: #f1f5f9;
   --color-border: #e2e8f0;
   --color-text: #1e293b;
   --color-text-muted: #64748b;
-  --color-success: #22c55e;
-  --color-warning: #f59e0b;
-  --color-danger: #ef4444;
+
+  /* Semantic colours moved from their 500 step to their 700. The old values
+     could not hold text: #22c55e measured 2.28:1 on white and #f59e0b 2.15:1,
+     and both were being used for text anyway. */
+  --color-success: #15803d;
+  --color-warning: #b45309;
+  --color-danger: #b91c1c;
 }
 
 body {
@@ -33,15 +56,18 @@ html {
   50% { background-position: 100% 50%; }
 }
 
+/* The stops used to be indigo and deep purple. They are warm darks now, close
+   enough to the slate base that the movement reads as depth rather than as a
+   second hue bleeding across the first. */
 .hero-gradient {
-  background: linear-gradient(-45deg, #0f172a, #1e1b4b, #0f172a, #1a1040, #0f172a);
+  background: linear-gradient(-45deg, #0f172a, #1d1711, #0f172a, #241812, #0f172a);
   background-size: 400% 400%;
   animation: gradient-shift 14s ease infinite;
 }
 
 /* Dot grid overlay */
 .dot-grid {
-  background-image: radial-gradient(circle, rgba(124,58,237,0.2) 1px, transparent 1px);
+  background-image: radial-gradient(circle, rgba(242,85,28,0.18) 1px, transparent 1px);
   background-size: 28px 28px;
 }
 
@@ -51,9 +77,9 @@ html {
 }
 .card-hover:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 25px -5px rgba(124, 58, 237, 0.12), 0 4px 10px -6px rgba(0, 0, 0, 0.05);
-  /* Tool cards pass their category's hue; everything else keeps the violet. */
-  border-color: var(--card-accent, #c4b5fd);
+  box-shadow: 0 8px 25px -5px rgba(154, 51, 14, 0.12), 0 4px 10px -6px rgba(0, 0, 0, 0.05);
+  /* Tool cards pass their category's hue; everything else takes the brand. */
+  border-color: var(--card-accent, #ffa17e);
 }
 
 /* Fade in animation */
