@@ -47,8 +47,8 @@ export interface OgParams {
 // the working colour used on white.
 const BRAND_ACCENT = '#ff7a45';
 const BRAND_ACCENT_SOFT = '#ffa17e';
-const DARK_BG = '#0f172a';
-const DARK_WARM = '#241812';
+const DARK_BG = '#171717';
+const DARK_LIFT = '#202020';
 
 // Build a satori-compatible element tree (no JSX).
 // Satori requires every <div> with more than one child to declare
@@ -173,7 +173,7 @@ export async function generateOg(params: OgParams): Promise<Buffer> {
         flexDirection: 'column',
         justifyContent: 'space-between',
         padding: '64px 72px',
-        background: `linear-gradient(135deg, ${DARK_BG} 0%, ${DARK_WARM} 50%, ${DARK_BG} 100%)`,
+        background: `linear-gradient(135deg, ${DARK_BG} 0%, ${DARK_LIFT} 50%, ${DARK_BG} 100%)`,
         fontFamily: 'Inter',
         color: 'white',
       },

@@ -11,7 +11,7 @@
   --color-brand-100: #ffe4d9;  /* borders on those tints */
   --color-brand-200: #ffc7b0;  /* decorative only */
   --color-brand-300: #ffa17e;  /* decorative only */
-  --color-brand-400: #ff7a45;  /* text on dark surfaces — 6.90:1 on #0f172a */
+  --color-brand-400: #ff7a45;  /* text on dark surfaces — 6.93:1 on #171717 */
   --color-brand-500: #f2551c;  /* shapes, never text — 3.45:1 on white */
   --color-brand-700: #9a330e;  /* the working colour on white — 7.36:1 both ways */
   --color-brand-800: #7e2a0c;  /* hover/pressed — 9.44:1 */
@@ -24,7 +24,12 @@
   --color-primary-dark: #7e2a0c;
   --color-accent: #ff7a45;
 
-  --color-secondary: #0f172a;
+  /* The dark ground is neutral, not navy. Navy is a saturated second hue
+     154 degrees from the brand, so it split the hero between a blue left
+     and an orange right. At zero saturation the orange is the only colour
+     on the page, and the contrast numbers are unchanged (white 17.93:1,
+     brand-400 6.93:1, against navy's 17.85 and 6.90). */
+  --color-secondary: #171717;
   --color-surface: #f8fafc;
   --color-surface-alt: #f1f5f9;
   --color-border: #e2e8f0;
@@ -56,11 +61,11 @@ html {
   50% { background-position: 100% 50%; }
 }
 
-/* The stops used to be indigo and deep purple. They are warm darks now, close
-   enough to the slate base that the movement reads as depth rather than as a
-   second hue bleeding across the first. */
+/* The stops used to be indigo and deep purple, then warm darks. They are
+   neutral now: the movement comes from lightness alone, so nothing competes
+   with the accent. */
 .hero-gradient {
-  background: linear-gradient(-45deg, #0f172a, #1d1711, #0f172a, #241812, #0f172a);
+  background: linear-gradient(-45deg, #171717, #1c1c1c, #171717, #202020, #171717);
   background-size: 400% 400%;
   animation: gradient-shift 14s ease infinite;
 }
