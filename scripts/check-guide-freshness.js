@@ -1,0 +1,215 @@
+#!/usr/bin/env node
+/**
+ * Stackpick — guide freshness audit.
+ *
+ * Tools are re-verified every day, so a tool page's "Last verified" line is
+ * backed by real data. Guides had no equivalent: they are written once and
+ * never revisited, which is how 41 of 44 of them came to be six months old
+ * while still quoting specific prices.
+ *
+ * This reports; it does not edit. Price claims need judgement — a guide that
+ * says "teams spend $340 a year on idle nodes" names a tool in the same line
+ * without claiming that is the tool's price, and only a human can see the
+ * difference. So the job here is to put every candidate in front of someone
+ * with enough context to rule on it in a few seconds.
+ *
+ * Reports three things:
+ *   1. guides whose last review is older than STALE_MONTHS
+ *   2. price claims that no longer match tools.json
+ *   3. index sizes quoted in prose that have drifted from the real count
+ *
+ * Exits 0 even when it finds things: this runs unattended from the daily job,
+ * where a non-zero exit would read as a broken script rather than as findings.
+ * Pass --strict to exit 1 when anything is found, for use in a gate.
+ */
+
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const STALE_MONTHS = 6;
+const strict = process.argv.includes('--strict');
+
+const tools = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/tools.json'), 'utf8'));
+const guides = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/guides.json'), 'utf8'));
+
+// Matching has to be on what prose actually calls a tool, not on the index's
+// own label. The index records "Windsurf (now Devin Desktop)" and "Google
+// Gemini Code Assist"; guides say "Windsurf" and "Gemini Code Assist". Matching
+// the label literally meant the two guides most in need of attention — both
+// about products that had been renamed or withdrawn — were the two this script
+// could not see.
+const VENDOR_PREFIX = /^(Google|Amazon|AWS|Microsoft|Meta|IBM|Red Hat)\s+/;
+function aliases(name) {
+  const out = new Set([name]);
+  const bare = name.replace(/\s*\([^)]*\)\s*/g, ' ').trim();
+  if (bare) out.add(bare);
+  for (const n of [...out]) {
+    const stripped = n.replace(VENDOR_PREFIX, '');
+    // Only when something substantial is left: "Amazon Q" must not become "Q".
+    if (stripped !== n && stripped.split(/\s+/).length >= 2) out.add(stripped);
+  }
+  return [...out];
+}
+
+const byName = new Map();
+for (const t of tools) for (const a of aliases(t.tool_name)) if (!byName.has(a)) byName.set(a, t);
+// Longest first, so "GitHub Copilot" wins over a bare "Copilot" on the same line.
+const names = [...byName.keys()].sort((a, b) => b.length - a.length);
+
+// A tool the index knows is withdrawn, renamed or closed to new customers. This
+// is the failure that matters most and the one a price check cannot catch: a
+// guide quoting the right price for something nobody can buy is still wrong.
+// Read only starting_price and the name. The index states withdrawal there as a
+// fact ("No longer sold", "closed to new signups", "now Devin Desktop"), while
+// known_issues is prose that discusses a tool's whole history — searching it
+// flagged Snyk, Continue and PR-Agent, none of which are going anywhere.
+const RETIRED =
+  /no new subscriptions|closed to new signups|being retired|being discontinued|end of sale|no longer (?:available|sold)|discontinued/i;
+const isRetired = (t) => RETIRED.test(t.starting_price || '') || /\(now\s/i.test(t.tool_name);
+
+// The K/M/B lookahead matters more than it looks: "$50K/month" and
+// "$340/month in RDS costs" are rhetorical examples sitting on the same line as
+// a tool name, and they were three of the first five false positives this
+// script produced.
+const MONEY = /\$\d[\d,]*(?:\.\d+)?(?![\dKMB])/g;
+const today = new Date();
+
+/** A guide's review date: when it was last checked, falling back to publication. */
+const reviewedOn = (g) => g.reviewed || g.date;
+
+const monthsSince = (iso) => {
+  const d = new Date(iso);
+  return (today.getFullYear() - d.getFullYear()) * 12 + (today.getMonth() - d.getMonth());
+};
+
+// If a guide was checked after the tool's own record was last verified, someone
+// has already looked at this pair and decided it reads correctly. Without this
+// the report never returns to zero, and a report that is never clean is one
+// nobody opens.
+const checkedSince = (g, t) =>
+  Boolean(t.last_updated) && reviewedOn(g) >= t.last_updated;
+
+const fmt = (iso) =>
+  new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+
+// --- 1. Stale guides ---------------------------------------------------------
+const stale = guides
+  .map((g) => ({ g, months: monthsSince(reviewedOn(g)) }))
+  .filter((x) => x.months >= STALE_MONTHS)
+  .sort((a, b) => b.months - a.months);
+
+// --- 2. Price drift ----------------------------------------------------------
+const drift = [];
+for (const g of guides) {
+  for (const raw of (g.content || '').split('\n')) {
+    const line = raw.trim();
+    const money = line.match(MONEY);
+    if (!money) continue;
+    const tool = names.find((n) => line.includes(n));
+    if (!tool) continue;
+
+    const t = byName.get(tool);
+    if (checkedSince(g, t)) continue;
+    const current = t.starting_price || '';
+    const currentFigures = current.match(MONEY) || [];
+    // Agreement is generous on purpose: if any figure the guide quotes still
+    // appears in the tool's price, the claim is close enough not to chase.
+    if (money.some((m) => currentFigures.includes(m))) continue;
+
+    drift.push({
+      slug: g.slug,
+      reviewed: reviewedOn(g),
+      tool,
+      quoted: money.join(', '),
+      current: current || '(no price on record)',
+      context: line.length > 150 ? line.slice(0, 147) + '…' : line,
+    });
+  }
+}
+
+// --- 3. Index size quoted in prose -------------------------------------------
+// A guide that analyses "309 tools" is a snapshot, and its other figures ("116
+// of them answer the pricing question") belong to that same snapshot. Rewriting
+// 309 to today's count alone would leave the analysis internally inconsistent,
+// so what matters is whether the guide declares the index it was built against.
+const indexDrift = [];
+for (const g of guides) {
+  const text = `${g.title} ${g.description || ''} ${g.content || ''}`;
+  // Two filters, both earned by false positives this produced. The lookahead
+  // keeps "300,000-token context window" out: a thousands separator means the
+  // number is a measurement. The nearby-word test keeps "$340/month in RDS
+  // costs" out: a number is only a claim about our index if it is standing next
+  // to a word that says so.
+  const INDEXY = /\b(tools?|index|track(?:ed|ing)?)\b/i;
+  const quoted = [...new Set(
+    [...text.matchAll(/\b[23]\d\d\b(?!,\d)/g)]
+      .filter((m) => INDEXY.test(text.slice(Math.max(0, m.index - 60), m.index + 60)))
+      .map((m) => m[0])
+  )]
+    .map(Number)
+    .filter((n) => n >= 250 && n <= 500 && n !== tools.length);
+  if (!quoted.length) continue;
+  indexDrift.push({
+    slug: g.slug,
+    date: g.date,
+    quoted,
+    declared: g.index_size ?? null,
+    actual: tools.length,
+  });
+}
+
+// --- 4. Guides recommending withdrawn or renamed tools -----------------------
+const retired = [];
+for (const g of guides) {
+  const text = `${g.title} ${g.description || ''} ${g.content || ''}`;
+  const hits = new Set();
+  for (const n of names) {
+    if (!text.includes(n)) continue;
+    const t = byName.get(n);
+    if (isRetired(t) && !checkedSince(g, t) && !hits.has(t.tool_name)) hits.add(t.tool_name);
+  }
+  if (hits.size) retired.push({ slug: g.slug, date: reviewedOn(g), tools: [...hits] });
+}
+
+// --- Report ------------------------------------------------------------------
+const line = (s = '') => console.log(s);
+line(`Guide freshness — ${guides.length} guides, ${tools.length} tools, ${fmt(today.toISOString())}`);
+line('='.repeat(78));
+
+line(`\n1. Not reviewed in ${STALE_MONTHS}+ months: ${stale.length}`);
+for (const { g, months } of stale.slice(0, 50))
+  line(`   ${fmt(reviewedOn(g)).padEnd(14)} ${String(months).padStart(2)}mo  ${g.slug}`);
+if (stale.length > 50) line(`   … and ${stale.length - 50} more`);
+
+line(`\n2. Price claims that disagree with tools.json: ${drift.length}`);
+for (const d of drift) {
+  line(`   ${d.slug}`);
+  line(`     ${d.tool}: guide says ${d.quoted} — now ${d.current.slice(0, 70)}`);
+  line(`     > ${d.context}`);
+}
+
+line(`\n3. Index sizes quoted in prose: ${indexDrift.length}`);
+for (const i of indexDrift) {
+  const note = i.declared
+    ? `declares index_size ${i.declared} — fine, the page can date the figure`
+    : `NO index_size field — the reader cannot tell when ${i.quoted.join('/')} was true`;
+  line(`   ${i.date}  ${i.slug}`);
+  line(`     quotes ${i.quoted.join(', ')} · index is ${i.actual} · ${note}`);
+}
+
+line(`\n4. Guides naming tools the index flags as withdrawn or renamed: ${retired.length}`);
+for (const r of retired) {
+  line(`   ${r.date}  ${r.slug}`);
+  for (const name of r.tools) line(`     ${name} — ${(byName.get(name).starting_price || '').slice(0, 72)}`);
+}
+
+const total = stale.length + drift.length + indexDrift.length + retired.length;
+line(`\n${'='.repeat(78)}`);
+line(
+  `${total} finding(s): ${stale.length} stale, ${drift.length} price, ` +
+  `${indexDrift.length} index, ${retired.length} withdrawn`
+);
+
+if (strict && total) process.exit(1);

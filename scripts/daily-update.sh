@@ -92,6 +92,30 @@ else
   fi
 fi
 
+# Guide freshness. Tool data is re-verified on every run above; guides are
+# written once and never revisited, which is how guides from March came to be
+# quoting prices that had since moved. This only reports.
+#
+# The report is rewritten in full each run so it is always the current picture,
+# and the notification fires only when the number of disagreeing price claims
+# goes UP. Notifying on the stale count instead would mean a notification every
+# single morning about the same 40 guides, which is the fastest way to teach
+# someone to ignore it.
+FRESH_LOG="$LOG_DIR/guide-freshness.log"
+DRIFT_FILE="$LOG_DIR/.guide-drift-count"
+if node scripts/check-guide-freshness.js >"$FRESH_LOG" 2>&1; then
+  DRIFT_NOW=$(sed -n 's/^.*: \([0-9]*\) stale, \([0-9]*\) price.*$/\2/p' "$FRESH_LOG" | tail -1)
+  DRIFT_NOW=${DRIFT_NOW:-0}
+  DRIFT_WAS=$(cat "$DRIFT_FILE" 2>/dev/null || echo "$DRIFT_NOW")
+  echo "$DRIFT_NOW" >"$DRIFT_FILE"
+  say "guide freshness: $DRIFT_NOW price claim(s) disagree with tools.json (was $DRIFT_WAS)"
+  if [ "$DRIFT_NOW" -gt "$DRIFT_WAS" ]; then
+    notify "$((DRIFT_NOW - DRIFT_WAS)) new guide price claim(s) now wrong — see logs/guide-freshness.log"
+  fi
+else
+  say "guide freshness check failed — see $FRESH_LOG"
+fi
+
 # Keep the log from growing without bound.
 if [ "$(wc -l <"$LOG")" -gt 2000 ]; then
   tail -2000 "$LOG" >"$LOG.tmp" && mv "$LOG.tmp" "$LOG"

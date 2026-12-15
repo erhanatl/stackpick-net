@@ -40,6 +40,23 @@ const relatedTools = allCategoryTools.sort((a, b) => a.tool_name.localeCompare(b
 // brand accent has since taken.
 const { label: typeBadge, badge: typeBadgeClass } = guideType(guide.type);
 
+// Freshness. Tools are re-verified daily, so a tool page's "last verified" line
+// is backed by data; guides had nothing equivalent and some of them are quoting
+// prices from March. `reviewed` is set only when someone actually checked the
+// guide against its sources, so its absence is meaningful: it means the
+// publication date is still the best thing we can honestly say.
+const reviewed = (guide as any).reviewed as string | undefined;
+const fmtDate = (iso: string) =>
+  new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+// A guide that analysed 309 tools is a snapshot, and its other figures belong to
+// that same snapshot. Rewriting the count alone would leave the analysis
+// internally inconsistent, so the page dates the figure instead.
+const indexSize = (guide as any).index_size as number | undefined;
+const indexNote = indexSize && indexSize !== tools.length
+  ? `Figures here come from our index as it stood at ${indexSize} tools. It now holds ${tools.length}.`
+  : null;
+
 // Extract ToC headings from raw markdown (h2 and h3 only)
 const tocHeadings: { level: number; text: string; id: string }[] = [];
 for (const line of guide.content.split('\n')) {
@@ -113,8 +130,19 @@ const xShareUrl = `https://twitter.com/intent/tweet?url=${encodeURIComponent(pag
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
               </svg>
-              {new Date(guide.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
+              {fmtDate(guide.date)}
             </span>
+            {reviewed && reviewed !== guide.date && (
+              <>
+                <span class="w-1 h-1 bg-gray-300 rounded-full"></span>
+                <span class="flex items-center gap-1.5">
+                  <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                  </svg>
+                  Checked {fmtDate(reviewed)}
+                </span>
+              </>
+            )}
             <span class="w-1 h-1 bg-gray-300 rounded-full"></span>
             <span class="flex items-center gap-1.5">
               <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -148,6 +176,11 @@ const xShareUrl = `https://twitter.com/intent/tweet?url=${encodeURIComponent(pag
 
         <!-- Main content -->
         <div>
+          {indexNote && (
+            <p class="text-sm text-text-muted bg-surface-alt border-l-2 border-brand-500 rounded-r-lg px-4 py-3 mb-8">
+              {indexNote}
+            </p>
+          )}
           <section
             class="prose prose-lg max-w-none mb-12
               prose-headings:scroll-mt-8
@@ -237,7 +270,7 @@ const xShareUrl = `https://twitter.com/intent/tweet?url=${encodeURIComponent(pag
     "headline": guide.title,
     "description": guide.description,
     "datePublished": guide.date,
-    "dateModified": guide.date,
+    "dateModified": reviewed || guide.date,
     "author": { "@type": "Organization", "name": "Stackpick", "url": siteUrl },
     "publisher": { "@type": "Organization", "name": "Stackpick", "url": siteUrl },
     "mainEntityOfPage": { "@type": "WebPage", "@id": `${siteUrl}/blog/${guide.slug}/` }
