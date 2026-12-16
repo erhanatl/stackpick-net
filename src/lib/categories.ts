@@ -80,6 +80,7 @@ const COLORS: Record<string, CategoryColors> = {
   orange: { pill: 'bg-orange-50 text-orange-700 border-orange-200', dot: 'bg-orange-400', hoverText: 'group-hover:text-orange-700', hoverIconBg: 'group-hover:bg-orange-50', hoverBorder: 'hover:border-orange-300' , text: 'text-orange-700', bar: 'bg-gradient-to-r from-orange-400 to-orange-600', accentVar: 'var(--color-orange-300)' },
   cyan:   { pill: 'bg-cyan-50 text-cyan-700 border-cyan-200',       dot: 'bg-cyan-400',   hoverText: 'group-hover:text-cyan-700',   hoverIconBg: 'group-hover:bg-cyan-50',   hoverBorder: 'hover:border-cyan-300' , text: 'text-cyan-700', bar: 'bg-gradient-to-r from-cyan-400 to-cyan-600', accentVar: 'var(--color-cyan-300)' },
   indigo: { pill: 'bg-indigo-50 text-indigo-700 border-indigo-200', dot: 'bg-indigo-400', hoverText: 'group-hover:text-indigo-700', hoverIconBg: 'group-hover:bg-indigo-50', hoverBorder: 'hover:border-indigo-300' , text: 'text-indigo-700', bar: 'bg-gradient-to-r from-indigo-400 to-indigo-600', accentVar: 'var(--color-indigo-300)' },
+  pink:   { pill: 'bg-pink-50 text-pink-700 border-pink-200',       dot: 'bg-pink-400',   hoverText: 'group-hover:text-pink-700',   hoverIconBg: 'group-hover:bg-pink-50',   hoverBorder: 'hover:border-pink-300' , text: 'text-pink-700', bar: 'bg-gradient-to-r from-pink-400 to-pink-600', accentVar: 'var(--color-pink-300)' },
   amber:  { pill: 'bg-amber-50 text-amber-700 border-amber-200',    dot: 'bg-amber-400',  hoverText: 'group-hover:text-amber-700',  hoverIconBg: 'group-hover:bg-amber-50',  hoverBorder: 'hover:border-amber-300' , text: 'text-amber-700', bar: 'bg-gradient-to-r from-amber-400 to-amber-600', accentVar: 'var(--color-amber-300)' },
 };
 
@@ -122,7 +123,10 @@ export const CATEGORIES: Record<CategoryName, CategoryMeta> = {
     // flask
     icon: s('M9 2v6.5L3.8 17A2 2 0 0 0 5.5 20h13a2 2 0 0 0 1.7-3L15 8.5V2') + s('M8 2h8') + s('M6.5 15h11'),
     blurb: 'Automated, visual and end-to-end testing',
-    colors: COLORS.orange,
+    // Was orange, which the brand accent has since taken. A category hue has to
+    // mean "this category" and nothing else; sharing one with the brand made a
+    // Testing pill read as a site accent. Pink was the free hue in the ramp.
+    colors: COLORS.pink,
   },
   Security: {
     slug: 'security',

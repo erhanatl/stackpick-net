@@ -47,8 +47,8 @@ export interface OgParams {
 // the working colour used on white.
 const BRAND_ACCENT = '#ff7a45';
 const BRAND_ACCENT_SOFT = '#ffa17e';
-const DARK_BG = '#171717';
-const DARK_LIFT = '#202020';
+const DARK_BG = '#3a2a24';
+const DARK_LIFT = '#4d382f';
 
 // Build a satori-compatible element tree (no JSX).
 // Satori requires every <div> with more than one child to declare

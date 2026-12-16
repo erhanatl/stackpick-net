@@ -11,25 +11,34 @@
   --color-brand-100: #ffe4d9;  /* borders on those tints */
   --color-brand-200: #ffc7b0;  /* decorative only */
   --color-brand-300: #ffa17e;  /* decorative only */
-  --color-brand-400: #ff7a45;  /* text on dark surfaces — 6.93:1 on #171717 */
+  --color-brand-400: #ff7a45;  /* text on dark surfaces — 5.29:1 on #3a2a24 */
   --color-brand-500: #f2551c;  /* shapes, never text — 3.45:1 on white */
-  --color-brand-700: #9a330e;  /* the working colour on white — 7.36:1 both ways */
-  --color-brand-800: #7e2a0c;  /* hover/pressed — 9.44:1 */
+  --color-brand-700: #c2410c;  /* the working colour on white — 5.18:1 both ways */
+  --color-brand-800: #9a330e;  /* hover/pressed — 7.36:1 */
   --color-brand-900: #73290f;
 
   /* Aliases. Around 300 utility classes still say primary/accent, so these
      keep working and simply turn orange. Written as literals, not var(), so
-     the opacity modifiers (bg-primary/10) still compile. */
-  --color-primary: #9a330e;
-  --color-primary-dark: #7e2a0c;
+     the opacity modifiers (bg-primary/10) still compile.
+
+     The working colour used to be #9a330e, which measured 7.36:1 on white
+     where AA asks for 4.5. That margin bought nothing and cost the page its
+     brightness: the whole site read as dark brown. #c2410c is 5.18:1, still
+     clear of the line with room to spare. Because contrast is symmetric, one
+     value at 5.18:1 serves both as ink on white and as a fill under white
+     text, so buttons and links can share it. */
+  --color-primary: #c2410c;
+  --color-primary-dark: #9a330e;
   --color-accent: #ff7a45;
 
-  /* The dark ground is neutral, not navy. Navy is a saturated second hue
-     154 degrees from the brand, so it split the hero between a blue left
-     and an orange right. At zero saturation the orange is the only colour
-     on the page, and the contrast numbers are unchanged (white 17.93:1,
-     brand-400 6.93:1, against navy's 17.85 and 6.90). */
-  --color-secondary: #171717;
+  /* The dark ground carries the brand's own hue at low saturation, not a
+     second one. Navy failed because it sat 154 degrees from the brand and
+     split the hero between a blue left and an orange right. Neutral #171717
+     fixed that but read as near-black and made the page sombre. This is the
+     same hue as the brand (16-17 degrees) at 23% saturation and 18%
+     lightness: warm enough to stop looking like a morgue, with no colour
+     competing with the accent. White 13.67:1, brand-400 5.29:1. */
+  --color-secondary: #3a2a24;
   --color-surface: #f8fafc;
   --color-surface-alt: #f1f5f9;
   --color-border: #e2e8f0;
@@ -65,7 +74,7 @@ html {
    neutral now: the movement comes from lightness alone, so nothing competes
    with the accent. */
 .hero-gradient {
-  background: linear-gradient(-45deg, #171717, #1c1c1c, #171717, #202020, #171717);
+  background: linear-gradient(-45deg, #3a2a24, #45322a, #3a2a24, #4d382f, #3a2a24);
   background-size: 400% 400%;
   animation: gradient-shift 14s ease infinite;
 }
@@ -82,7 +91,7 @@ html {
 }
 .card-hover:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 25px -5px rgba(154, 51, 14, 0.12), 0 4px 10px -6px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 8px 25px -5px rgba(194, 65, 12, 0.12), 0 4px 10px -6px rgba(0, 0, 0, 0.05);
   /* Tool cards pass their category's hue; everything else takes the brand. */
   border-color: var(--card-accent, #ffa17e);
 }

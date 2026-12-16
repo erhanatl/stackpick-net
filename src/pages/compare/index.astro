@@ -3,6 +3,7 @@ import { logoUrl } from '../../lib/logo';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import tools from '../../data/tools.json';
 import comparisons from '../../data/comparisons.json';
+import { categoryColors } from '../../lib/categories';
 
 const publishedTools = tools.filter(t => t.status === 'Published');
 const categories = [...new Set(publishedTools.map(t => t.category))].sort();
@@ -48,14 +49,19 @@ const comparisonsWithMeta = comparisons.map(comp => {
       <div class="mb-8">
         <h2 class="text-lg font-semibold mb-3">1. Choose a Category</h2>
         <div class="flex flex-wrap gap-3" id="category-buttons">
-          {categories.map((cat) => (
-            <button
-              data-category={cat}
-              class="category-btn px-5 py-2.5 rounded-lg border border-border bg-white text-sm font-medium hover:border-primary hover:text-primary transition-colors"
-            >
-              {cat}
-            </button>
-          ))}
+          {categories.map((cat) => {
+            const cfg = categoryColors(cat);
+            return (
+              <button
+                data-category={cat}
+                data-active-class={cfg.pill}
+                class={`category-btn inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-border bg-white text-sm font-medium transition-colors ${cfg.hoverBorder}`}
+              >
+                <span class={`w-1.5 h-1.5 rounded-full ${cfg.dot}`}></span>
+                {cat}
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -140,7 +146,7 @@ const comparisonsWithMeta = comparisons.map(comp => {
                 </div>
                 <div class="flex flex-wrap gap-1 shrink-0">
                   {comp.compCategories.slice(0, 2).map(cat => (
-                    <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-primary/10 text-primary whitespace-nowrap">{cat}</span>
+                    <span class={`text-xs font-medium px-2 py-0.5 rounded-full border whitespace-nowrap ${categoryColors(cat).pill}`}>{cat}</span>
                   ))}
                 </div>
               </div>
@@ -166,13 +172,15 @@ const comparisonsWithMeta = comparisons.map(comp => {
         selectedCategory = btn.dataset.category;
         selectedTools = [];
 
-        // Highlight active category
+        // Highlight active category in that category's own hue
         document.querySelectorAll('.category-btn').forEach(b => {
-          b.classList.remove('bg-primary', 'text-white', 'border-primary');
-          b.classList.add('bg-white', 'hover:text-primary');
+          const cls = b.dataset.activeClass;
+          if (cls) b.classList.remove(...cls.split(' '));
+          b.classList.add('bg-white', 'border-border');
         });
-        btn.classList.add('bg-primary', 'text-white', 'border-primary');
-        btn.classList.remove('bg-white', 'hover:text-primary');
+        const activeClass = btn.dataset.activeClass;
+        btn.classList.remove('bg-white', 'border-border');
+        if (activeClass) btn.classList.add(...activeClass.split(' '));
 
         // Show tools for category
         const categoryTools = allTools.filter(t => t.category === selectedCategory);
