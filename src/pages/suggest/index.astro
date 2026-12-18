@@ -14,6 +14,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
       </p>
 
       <form
+        id="suggest-form"
         action="https://api.web3forms.com/submit"
         method="POST"
         class="space-y-6"
@@ -21,7 +22,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
         <input type="hidden" name="access_key" value="b44ace99-839a-4d46-82ab-6db543dfba86" />
         <input type="hidden" name="subject" value="New Tool Suggestion - Stackpick" />
         <input type="hidden" name="redirect" value="https://stackpick.net/suggest/thanks/" />
-        <input type="checkbox" name="botcheck" class="hidden" />
+        <input type="checkbox" name="botcheck" class="hidden" style="display: none;" />
+        <!-- Honeypot above. Web3Forms now marks it deprecated and says it is
+             "less effective", so it is the second line here, not the only one. -->
 
         <div>
           <label for="tool_name" class="block text-sm font-medium mb-1">Tool Name *</label>
@@ -86,6 +89,11 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
           />
         </div>
 
+        <div class="h-captcha" data-captcha="true"></div>
+        <p id="suggest-form-captcha-error" class="hidden text-sm text-danger" role="alert">
+          Please complete the captcha before sending.
+        </p>
+
         <button
           type="submit"
           class="w-full bg-primary hover:bg-primary-dark text-white px-8 py-3 rounded-lg font-semibold transition-colors"
@@ -93,6 +101,19 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
           Submit Suggestion
         </button>
       </form>
+
+      <script src="https://web3forms.com/client/script.js" async defer is:inline></script>
+      <script is:inline define:vars={{ formId: 'suggest-form' }}>
+        const form = document.getElementById(formId);
+        const error = document.getElementById(formId + '-captcha-error');
+        form?.addEventListener('submit', (e) => {
+          const token = form.querySelector('textarea[name=h-captcha-response]')?.value;
+          if (!token) {
+            e.preventDefault();
+            error?.classList.remove('hidden');
+          }
+        });
+      </script>
     </div>
   </section>
 </BaseLayout>
