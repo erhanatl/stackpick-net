@@ -33,6 +33,7 @@ const strict = process.argv.includes('--strict');
 
 const tools = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/tools.json'), 'utf8'));
 const guides = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/guides.json'), 'utf8'));
+const comparisons = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/comparisons.json'), 'utf8'));
 
 // Matching has to be on what prose actually calls a tool, not on the index's
 // own label. The index records "Windsurf (now Devin Desktop)" and "Google
@@ -217,9 +218,38 @@ for (const g of guides) {
   if (hits.size) retired.push({ slug: g.slug, date: reviewedOn(g), tools: [...hits] });
 }
 
+// --- 5. Comparisons built around a withdrawn tool -----------------------------
+// A comparison names its subjects in a `tools` array of slugs, which makes this
+// the one structural check in the file: it does not ask what the prose claims,
+// it asks whether the page's premise still exists. "PagerDuty vs Opsgenie" is
+// not a page with a stale line in it — it is a page offering a choice the
+// reader cannot make, and no amount of editing the body fixes that.
+//
+// Comparisons carry no date field, so the staleness check above cannot cover
+// them, and the price check is not applied here yet: run loose over 104 pages
+// it produces 51 findings, and the same check over guides started at roughly
+// two false positives in three before it was tuned. Better to leave it out and
+// say so than to hand over a section nobody trusts.
+const bySlug = new Map(tools.map((t) => [t.slug, t]));
+const deadComparisons = [];
+const unknownSlugs = new Set();
+for (const c of comparisons) {
+  const hits = [];
+  for (const slug of c.tools || []) {
+    const t = bySlug.get(slug);
+    if (!t) { unknownSlugs.add(slug); continue; }
+    if (TIER_ONLY.has(t.tool_name)) continue;
+    if (isRetired(t) && !acknowledged(c, t)) hits.push(t.tool_name);
+  }
+  if (hits.length) deadComparisons.push({ slug: c.slug, tools: hits });
+}
+
 // --- Report ------------------------------------------------------------------
 const line = (s = '') => console.log(s);
-line(`Guide freshness — ${guides.length} guides, ${tools.length} tools, ${fmt(today.toISOString())}`);
+line(
+  `Guide freshness — ${guides.length} guides, ${comparisons.length} comparisons, ` +
+  `${tools.length} tools, ${fmt(today.toISOString())}`
+);
 line('='.repeat(78));
 
 line(`\n1. Not reviewed in ${STALE_MONTHS}+ months: ${stale.length}`);
@@ -249,11 +279,21 @@ for (const r of retired) {
   for (const name of r.tools) line(`     ${name} — ${(byName.get(name).starting_price || '').slice(0, 72)}`);
 }
 
-const total = stale.length + drift.length + indexDrift.length + retired.length;
+line(`\n5. Comparisons whose subject is a withdrawn or renamed tool: ${deadComparisons.length}`);
+for (const c of deadComparisons) {
+  line(`   /compare/${c.slug}/`);
+  for (const name of c.tools) line(`     ${name} — ${(byName.get(name).starting_price || '').slice(0, 72)}`);
+}
+if (unknownSlugs.size)
+  line(`   (${unknownSlugs.size} tool slug(s) in comparisons.json are not in tools.json: ${[...unknownSlugs].join(', ')})`);
+
+const total =
+  stale.length + drift.length + indexDrift.length + retired.length + deadComparisons.length;
 line(`\n${'='.repeat(78)}`);
 line(
   `${total} finding(s): ${stale.length} stale, ${drift.length} price, ` +
-  `${indexDrift.length} index, ${retired.length} withdrawn`
+  `${indexDrift.length} index, ${retired.length} withdrawn, ` +
+  `${deadComparisons.length} comparisons`
 );
 
 if (strict && total) process.exit(1);
