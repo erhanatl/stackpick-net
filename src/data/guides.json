@@ -192,7 +192,8 @@
     "date": "2026-04-03",
     "reviewed": "2026-12-15",
     "freshness_ok": [
-      "Windsurf (now Devin Desktop)"
+      "Windsurf (now Devin Desktop)",
+      "Codeium"
     ]
   },
   {
@@ -408,7 +409,9 @@
       "Google Gemini Code Assist",
       "Supermaven",
       "Opsgenie",
-      "Octomind"
+      "Octomind",
+      "Korbit AI",
+      "Continue"
     ]
   },
   {

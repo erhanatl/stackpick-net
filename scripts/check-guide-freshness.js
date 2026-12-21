@@ -67,7 +67,30 @@ const names = [...byName.keys()].sort((a, b) => b.length - a.length);
 // flagged Snyk, Continue and PR-Agent, none of which are going anywhere.
 const RETIRED =
   /no new subscriptions|closed to new signups|being retired|being discontinued|end of sale|no longer (?:available|sold)|discontinued/i;
-const isRetired = (t) => RETIRED.test(t.starting_price || '') || /\(now\s/i.test(t.tool_name);
+
+// A second vocabulary, for known_issues. This field was deliberately excluded
+// at first because reading it loosely flagged healthy tools, but excluding it
+// cost more: Codeium rebranded to Windsurf in April 2025 and Continue was
+// acqui-hired and wound down, and neither shows in starting_price, so the
+// guide ranking them as the best free assistants looked clean. The phrases
+// here all describe the product going away, not a rough patch.
+const RETIRED_ISSUE =
+  /wound down|winding down|shut down|sunset|rebranded to|is now read-only|acqui-hire|no longer actively maintained|DISCONTINUED/i;
+
+// Tools whose record says something ended but which a reader can still get:
+// the sponsor folded while the CNCF project continued (Flagger), a hosted tier
+// closed over a live open-source core (Earthly), a rebrand where the product
+// carried on under the new name (PR-Agent to Qodo, Digger to OpenTaco), a
+// replacement shipped by the same vendor (Amp), or free tiers dropped while
+// the product stayed on sale (Sourcegraph Cody). Recommending these is fine.
+const ISSUE_SURVIVES = new Set([
+  'Flagger', 'Earthly', 'PR-Agent', 'Amp', 'Sourcegraph Cody', 'Digger',
+]);
+
+const isRetired = (t) =>
+  RETIRED.test(t.starting_price || '') ||
+  /\(now\s/i.test(t.tool_name) ||
+  (!ISSUE_SURVIVES.has(t.tool_name) && RETIRED_ISSUE.test(t.known_issues || ''));
 
 // The K/M/B lookahead matters more than it looks: "$50K/month" and
 // "$340/month in RDS costs" are rhetorical examples sitting on the same line as
