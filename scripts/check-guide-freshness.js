@@ -84,12 +84,32 @@ const monthsSince = (iso) => {
   return (today.getFullYear() - d.getFullYear()) * 12 + (today.getMonth() - d.getMonth());
 };
 
-// If a guide was checked after the tool's own record was last verified, someone
-// has already looked at this pair and decided it reads correctly. Without this
-// the report never returns to zero, and a report that is never clean is one
-// nobody opens.
-const checkedSince = (g, t) =>
-  Boolean(t.last_updated) && reviewedOn(g) >= t.last_updated;
+// This used to compare the guide's review date against the tool's last_updated,
+// on the theory that a later review meant someone had looked. That cannot work:
+// update-check.sh tells the daily job to "set last_updated to today's date even
+// if nothing changed", so the field means last *checked*, not last *changed*,
+// and it moves forward under guides that were never touched. Worse, the job
+// stamps only fifteen tools a run, so which guides stayed suppressed came down
+// to which tools happened to be in that day's rotation. The withdrawn count
+// drifting from 12 to 19 in six days was almost entirely this.
+//
+// Acknowledgement is explicit instead. A guide lists the tools whose mention
+// someone has read and judged correct, and that judgement does not expire.
+const acknowledged = (g, t) =>
+  Array.isArray(g.freshness_ok) && g.freshness_ok.includes(t.tool_name);
+
+// Tools whose record carries withdrawal language that applies to one tier, not
+// to the product. Botkube's commercial Cloud and Enterprise stopped in 2024,
+// but the MIT project is alive and is what our guides actually recommend;
+// Refact.ai and env0 are the same shape, with a hosted tier and a free tier
+// gone respectively. Treating these as dead products made six guides look
+// broken when they were right.
+//
+// An explicit list because no pattern separates them: Amazon Q's record reads
+// "Free (Individual) and Pro $19/user/month — closed to new signups", the same
+// shape as Botkube's, and that one genuinely is closed. It lives here rather
+// than in tools.json because the daily job rewrites that file.
+const TIER_ONLY = new Set(['Botkube', 'Refact.ai', 'env0']);
 
 const fmt = (iso) =>
   new Date(iso).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
@@ -111,7 +131,7 @@ for (const g of guides) {
     if (!tool) continue;
 
     const t = byName.get(tool);
-    if (checkedSince(g, t)) continue;
+    if (acknowledged(g, t)) continue;
     const current = t.starting_price || '';
     const currentFigures = current.match(MONEY) || [];
     // Agreement is generous on purpose: if any figure the guide quotes still
@@ -168,7 +188,8 @@ for (const g of guides) {
   for (const n of names) {
     if (!text.includes(n)) continue;
     const t = byName.get(n);
-    if (isRetired(t) && !checkedSince(g, t) && !hits.has(t.tool_name)) hits.add(t.tool_name);
+    if (TIER_ONLY.has(t.tool_name)) continue;
+    if (isRetired(t) && !acknowledged(g, t) && !hits.has(t.tool_name)) hits.add(t.tool_name);
   }
   if (hits.size) retired.push({ slug: g.slug, date: reviewedOn(g), tools: [...hits] });
 }

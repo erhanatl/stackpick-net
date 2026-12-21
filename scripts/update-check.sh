@@ -40,7 +40,7 @@ For each of those 15 tools:
 
 After updating all 15 tools, run:
 git add src/data/tools.json
-git commit -m 'Update tool data - weekly check'
+git commit -m 'Update tool data - daily check'
 git push origin main
 
 Report a brief summary of what changed and what stayed the same.
