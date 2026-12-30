@@ -8,6 +8,7 @@
   "doppler.com",
   "earthly.dev",
   "finalrun.app",
+  "flarehawk.com",
   "gatling.io",
   "glasskube.dev",
   "jules.google",
@@ -15,11 +16,12 @@
   "kubiya.ai",
   "macroscope.com",
   "mergify.com",
+  "meticulous.ai",
+  "metoro.io",
   "mobb.ai",
   "nx.app",
   "octomind.dev",
   "onegrep.dev",
-  "platform.engineering",
   "prometheus.io",
   "runbook.ai",
   "scalr.com",
@@ -35,6 +37,5 @@
   "www.moderne.ai",
   "www.pulumi.com",
   "www.qawolf.com",
-  "www.telepresence.io",
   "www.traceable.ai"
 ]
